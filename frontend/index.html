@@ -1,0 +1,368 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>MatchPulse | Football Analytics</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+    <!-- BLUE TOP SECTION -->
+    <header class="top-section">
+
+        <nav class="navbar shell">
+
+            <a href="#" class="brand">
+                <span class="brand-icon">⚽</span>
+                <span>Match<span class="accent-text">Pulse</span></span>
+            </a>
+
+            <button class="menu-toggle"
+                    id="menuToggle"
+                    aria-label="Toggle navigation"
+                    aria-expanded="false">
+                ☰
+            </button>
+
+            <div class="nav-links" id="navLinks">
+                <a href="#predictor">Predictor</a>
+                <a href="#leagues">Leagues</a>
+                <a href="#insights">Analytics</a>
+                <a href="#about">About</a>
+            </div>
+
+            <button class="connection-button" id="healthButton">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="connectionLabel">Check Connection</span>
+            </button>
+        </nav>
+
+        <!-- HERO -->
+        <section class="hero shell">
+
+            <div class="hero-content">
+
+                <span class="hero-kicker">
+                    FOOTBALL INTELLIGENCE PLATFORM
+                </span>
+
+                <h1>
+                    Beyond the score.
+                    <span>Understand the game.</span>
+                </h1>
+
+                <p>
+                    Explore European football through historical
+                    statistics, data-driven insights and our
+                    trained Machine Learning prediction system.
+                </p>
+
+                <div class="hero-actions">
+
+                    <a href="#predictor" class="primary-action">
+                        Explore Predictor
+                        <span>↗</span>
+                    </a>
+
+                    <a href="#insights" class="secondary-action">
+                        View Model Insights
+                    </a>
+
+                </div>
+
+                <span class="hero-footnote">
+                    Historical research model · Not live betting advice
+                </span>
+
+            </div>
+
+            <div class="hero-visual">
+
+                <div class="orbit orbit-one"></div>
+                <div class="orbit orbit-two"></div>
+
+                <div class="central-ball">⚽</div>
+
+                <div class="floating-label label-one">
+                    <span>32</span>
+                    Historical features
+                </div>
+
+                <div class="floating-label label-two">
+                    <span>5</span>
+                    European leagues
+                </div>
+
+            </div>
+
+        </section>
+
+    </header>
+
+
+    <!-- LEAGUE SELECTOR -->
+    <section class="league-section" id="leagues">
+
+        <div class="shell">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="eyebrow">EUROPEAN FOOTBALL</span>
+                    <h2>Explore the leagues</h2>
+                </div>
+
+                <div class="carousel-controls">
+                    <button id="leaguePrev" aria-label="Scroll leagues left">‹</button>
+                    <button id="leagueNext" aria-label="Scroll leagues right">›</button>
+                </div>
+
+            </div>
+
+            <div class="league-scroll" id="leagueScroll">
+
+                <button class="league-tile active"
+                        data-league="Premier League">
+                    <span class="league-circle premier">PL</span>
+                    <strong>Premier League</strong>
+                    <small>England</small>
+                </button>
+
+                <button class="league-tile"
+                        data-league="La Liga">
+                    <span class="league-circle laliga">LL</span>
+                    <strong>La Liga</strong>
+                    <small>Spain</small>
+                </button>
+
+                <button class="league-tile"
+                        data-league="Serie A">
+                    <span class="league-circle seriea">SA</span>
+                    <strong>Serie A</strong>
+                    <small>Italy</small>
+                </button>
+
+                <button class="league-tile"
+                        data-league="Bundesliga">
+                    <span class="league-circle bundesliga">BL</span>
+                    <strong>Bundesliga</strong>
+                    <small>Germany</small>
+                </button>
+
+                <button class="league-tile"
+                        data-league="Ligue 1">
+                    <span class="league-circle ligue1">L1</span>
+                    <strong>Ligue 1</strong>
+                    <small>France</small>
+                </button>
+
+            </div>
+
+            <div class="selected-league">
+                <span class="mini-indicator"></span>
+
+                <span>
+                    Exploring:
+                    <strong id="selectedLeagueName">Premier League</strong>
+                </span>
+
+                <span id="selectedLeagueDescription">
+                    English top-flight football
+                </span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- MAIN PREDICTOR AREA -->
+    <main class="shell main-grid" id="predictor">
+
+        <section class="predictor-card">
+
+            <div class="panel-heading">
+
+                <div>
+                    <span class="eyebrow">MATCH INTELLIGENCE</span>
+                    <h2>Match Predictor</h2>
+                    <p>
+                        Select two teams and analyze the matchup.
+                    </p>
+                </div>
+
+                <span class="development-tag">
+                    MODEL INTEGRATION NEXT
+                </span>
+
+            </div>
+
+            <div class="matchup">
+
+                <div class="team-selection">
+
+                    <span class="team-label">HOME TEAM</span>
+
+                    <div class="team-placeholder">H</div>
+
+                    <label for="homeTeam">Select Home Team</label>
+
+                    <select id="homeTeam" disabled>
+                        <option>Connect team database first</option>
+                    </select>
+
+                </div>
+
+                <div class="versus">
+                    <span>VS</span>
+                </div>
+
+                <div class="team-selection">
+
+                    <span class="team-label">AWAY TEAM</span>
+
+                    <div class="team-placeholder">A</div>
+
+                    <label for="awayTeam">Select Away Team</label>
+
+                    <select id="awayTeam" disabled>
+                        <option>Connect team database first</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+            <button class="predict-button" disabled>
+                Predict Match
+                <span>↗</span>
+            </button>
+
+            <div class="predictor-notice">
+                <span>ⓘ</span>
+                Team selection and predictions will activate
+                when we connect your trained ML model in Sprint 02.
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="insights-card" id="insights">
+
+            <div class="sidebar-heading">
+                <span class="eyebrow">MODEL ANALYTICS</span>
+                <h2>Project Insights</h2>
+                <p>Results from the completed ML experiments.</p>
+            </div>
+
+            <div class="insight-feature">
+                <span>RESERVED HISTORICAL TEST</span>
+                <strong>50.75%</strong>
+                <small>Accuracy across 2,327 matches</small>
+            </div>
+
+            <div class="insight-row">
+                <div class="insight-icon">◈</div>
+                <div>
+                    <strong>0.4803</strong>
+                    <span>Historical test macro F1</span>
+                </div>
+            </div>
+
+            <div class="insight-row">
+                <div class="insight-icon">◉</div>
+                <div>
+                    <strong>52.0%</strong>
+                    <span>2021/22 sample accuracy</span>
+                </div>
+            </div>
+
+            <div class="insight-row">
+                <div class="insight-icon">◎</div>
+                <div>
+                    <strong>Logistic Regression</strong>
+                    <span>Selected ML model</span>
+                </div>
+            </div>
+
+            <div class="system-panel">
+                <span class="eyebrow">SYSTEM STATUS</span>
+                <p id="systemMessage">
+                    Checking Flask server...
+                </p>
+            </div>
+
+        </aside>
+
+    </main>
+
+
+    <!-- HOW IT WORKS -->
+    <section class="workflow-section shell" id="about">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">UNDER THE HOOD</span>
+                <h2>How MatchPulse works</h2>
+            </div>
+        </div>
+
+        <div class="workflow-grid">
+
+            <div class="workflow-card">
+                <span class="step-number">01</span>
+                <h3>Choose Clubs</h3>
+                <p>
+                    Select the home and away teams from
+                    the historical football dataset.
+                </p>
+            </div>
+
+            <div class="workflow-card">
+                <span class="step-number">02</span>
+                <h3>Analyze History</h3>
+                <p>
+                    Generate 32 historical statistics
+                    describing both teams.
+                </p>
+            </div>
+
+            <div class="workflow-card">
+                <span class="step-number">03</span>
+                <h3>Predict Outcome</h3>
+                <p>
+                    The saved ML model estimates home win,
+                    draw, and away win.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <footer class="footer">
+
+        <div class="shell footer-inner">
+            <strong>⚽ MatchPulse</strong>
+
+            <span>
+                Football Match Predictor · Historical ML Project
+            </span>
+
+            <span>Built with HTML, CSS, JavaScript & Flask</span>
+        </div>
+
+    </footer>
+
+    <script type="module" src="/static/js/main.js"></script>
+
+</body>
+</html>
