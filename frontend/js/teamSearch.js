@@ -1,6 +1,7 @@
 
 // ========================================
 // MATCHPULSE - SEARCHABLE TEAM SELECTION
+// SPRINT 04 - UPDATED FULL TEAM BROWSING
 // ========================================
 
 export class TeamSearch {
@@ -16,26 +17,73 @@ export class TeamSearch {
     this.input = input;
     this.suggestions = suggestions;
     this.select = select;
+
+    // All teams received from Flask
     this.teams = [...teams];
+
     this.isFavorite = isFavorite;
 
     this.activeIndex = -1;
     this.visibleTeams = [];
 
+    this.isTyping = false;
+
     this.input.disabled = false;
     this.input.placeholder = "Search club name...";
 
 
-    // Search on focus and typing
+    // =====================================
+    // OPEN ALL TEAMS WHEN INPUT IS FOCUSED
+    // =====================================
+
     this.input.addEventListener(
       "focus",
-      () => this.show()
+      () => {
+
+        // Show all available teams when focused,
+        // even if a club is already selected.
+        this.show(true);
+
+      }
     );
+
+
+    // =====================================
+    // FILTER TEAMS WHILE TYPING
+    // =====================================
 
     this.input.addEventListener(
       "input",
-      () => this.show()
+      () => {
+
+        // Clear the previously selected team
+        // when the user starts a new search.
+        if (this.select.value) {
+
+          this.isTyping = true;
+
+          this.select.value = "";
+
+          this.select.dispatchEvent(
+            new Event("change", {
+              bubbles: true
+            })
+          );
+
+          this.isTyping = false;
+
+        }
+
+        // Show matching teams
+        this.show(false);
+
+      }
     );
+
+
+    // =====================================
+    // KEYBOARD NAVIGATION
+    // =====================================
 
     this.input.addEventListener(
       "keydown",
@@ -43,14 +91,20 @@ export class TeamSearch {
     );
 
 
-    // Sync with original team selector
+    // =====================================
+    // SYNC WITH THE ORIGINAL SELECT
+    // =====================================
+
     this.select.addEventListener(
       "change",
       () => this.syncSelection()
     );
 
 
-    // Select a team from suggestions
+    // =====================================
+    // SELECT TEAM BY CLICKING
+    // =====================================
+
     this.suggestions.addEventListener(
       "click",
       event => {
@@ -59,41 +113,49 @@ export class TeamSearch {
           "[data-team-id]"
         );
 
-        if (button) {
-
-          this.selectTeam(
-            Number(button.dataset.teamId)
-          );
-
+        if (!button) {
+          return;
         }
+
+        this.selectTeam(
+          Number(button.dataset.teamId)
+        );
 
       }
     );
 
 
-    // Close when clicking outside
+    // =====================================
+    // CLOSE WHEN CLICKING OUTSIDE
+    // =====================================
+
     document.addEventListener(
       "pointerdown",
       event => {
 
-        if (
-          !this.input.parentElement.contains(
+        const clickedInside =
+          this.input.parentElement.contains(
             event.target
-          )
-        ) {
+          );
 
+        if (!clickedInside) {
           this.close(true);
-
         }
 
       }
     );
 
+
+    // Initialize selected team
     this.syncSelection();
+
   }
 
 
-  // Return currently selected team
+  // =====================================
+  // GET CURRENTLY SELECTED TEAM
+  // =====================================
+
   selectedTeam() {
 
     return this.teams.find(
@@ -104,42 +166,65 @@ export class TeamSearch {
   }
 
 
-  // Update search input after selection
+  // =====================================
+  // SYNC TEAM NAME WITH INPUT
+  // =====================================
+
   syncSelection() {
 
-    this.input.value =
-      this.selectedTeam()?.name ?? "";
+    // Do not reset text while user is typing
+    if (this.isTyping) {
+      return;
+    }
+
+    const team = this.selectedTeam();
+
+    this.input.value = team?.name ?? "";
 
     this.close(false);
+
   }
 
 
-  // Select a club using its team ID
+  // =====================================
+  // SELECT A TEAM
+  // =====================================
+
   selectTeam(id) {
 
     const team = this.teams.find(
-      item => Number(item.id) === id
+      item => Number(item.id) === Number(id)
     );
 
     if (!team) {
       return;
     }
 
+
+    // Update the original select element
     this.select.value = String(team.id);
 
+
+    // Notify main.js and teamComparison.js
     this.select.dispatchEvent(
       new Event("change", {
         bubbles: true
       })
     );
 
+
+    // Display selected team name
     this.input.value = team.name;
 
     this.close(false);
+
   }
 
 
-  // Close suggestions
+  // =====================================
+  // CLOSE THE DROPDOWN
+  // =====================================
+
   close(restore = false) {
 
     this.suggestions.hidden = true;
@@ -155,6 +240,8 @@ export class TeamSearch {
 
     this.activeIndex = -1;
 
+
+    // Restore the selected club name
     if (restore) {
 
       this.input.value =
@@ -165,24 +252,44 @@ export class TeamSearch {
   }
 
 
-  // Search and display matching clubs
-  show() {
+  // =====================================
+  // SHOW ALL TEAMS OR SEARCH RESULTS
+  // =====================================
 
-    const term = this.input.value
-      .trim()
-      .toLocaleLowerCase();
+  show(browseAll = false) {
+
+    // If browseAll is true, display every team.
+    // Otherwise, filter using search input.
+
+    const term = browseAll
+      ? ""
+      : this.input.value
+          .trim()
+          .toLocaleLowerCase();
+
+
+    // =====================================
+    // FILTER TEAMS
+    // =====================================
 
     const matching = this.teams.filter(
-      team =>
-        team.name
+      team => {
+
+        return team.name
           .toLocaleLowerCase()
-          .includes(term)
+          .includes(term);
+
+      }
     );
 
 
-    // Favorites first, then prefix matches
+    // =====================================
+    // SORT RESULTS
+    // =====================================
+
     matching.sort((a, b) => {
 
+      // Favorite clubs appear first
       const favoriteDifference =
         Number(this.isFavorite(b.id)) -
         Number(this.isFavorite(a.id));
@@ -191,49 +298,110 @@ export class TeamSearch {
         return favoriteDifference;
       }
 
-      const prefixDifference =
-        Number(
-          b.name
-            .toLocaleLowerCase()
-            .startsWith(term)
-        ) -
-        Number(
-          a.name
-            .toLocaleLowerCase()
-            .startsWith(term)
-        );
 
-      return (
-        prefixDifference ||
-        a.name.localeCompare(b.name)
-      );
+      // Clubs beginning with search text
+      // appear before other partial matches
+      const aStarts = a.name
+        .toLocaleLowerCase()
+        .startsWith(term);
+
+      const bStarts = b.name
+        .toLocaleLowerCase()
+        .startsWith(term);
+
+
+      if (aStarts !== bStarts) {
+        return Number(bStarts) - Number(aStarts);
+      }
+
+
+      // Alphabetical order
+      return a.name.localeCompare(b.name);
 
     });
 
 
-    // Display first nine matches
-    this.visibleTeams = matching.slice(0, 9);
+    // =====================================
+    // IMPORTANT FIX
+    // =====================================
+
+    // Previously:
+    // this.visibleTeams = matching.slice(0, 9);
+
+    // Now:
+    // Store ALL matching teams, without a limit.
+
+    this.visibleTeams = matching;
 
     this.activeIndex = -1;
 
+
+    // Clear old suggestions
     this.suggestions.replaceChildren();
 
 
-    // No teams found
-    if (!this.visibleTeams.length) {
+    // =====================================
+    // SHOW TEAM COUNT
+    // =====================================
+
+    const counter = document.createElement("div");
+
+    counter.className = "suggestion-empty";
+
+    counter.setAttribute(
+      "role",
+      "presentation"
+    );
+
+
+    if (term === "") {
+
+      counter.textContent =
+        `${matching.length} clubs available · Scroll to browse all`;
+
+    } else {
+
+      counter.textContent =
+        `${matching.length} of ${this.teams.length} clubs match your search`;
+
+    }
+
+
+    this.suggestions.appendChild(counter);
+
+
+    // =====================================
+    // HANDLE NO MATCHING TEAMS
+    // =====================================
+
+    if (matching.length === 0) {
 
       const empty = document.createElement("div");
 
       empty.className = "suggestion-empty";
 
       empty.textContent =
-        "No matching clubs found.";
+        "No clubs found. Try another name.";
+
 
       this.suggestions.appendChild(empty);
+
+      this.suggestions.hidden = false;
+
+      this.input.setAttribute(
+        "aria-expanded",
+        "true"
+      );
+
+      return;
+
     }
 
 
-    // Create clickable team suggestions
+    // =====================================
+    // CREATE EVERY MATCHING TEAM OPTION
+    // =====================================
+
     this.visibleTeams.forEach(
       (team, index) => {
 
@@ -242,6 +410,7 @@ export class TeamSearch {
         );
 
         button.type = "button";
+
         button.className = "suggestion";
 
         button.dataset.teamId = String(team.id);
@@ -249,7 +418,10 @@ export class TeamSearch {
         button.id =
           `${this.suggestions.id}-option-${index}`;
 
-        button.setAttribute("role", "option");
+        button.setAttribute(
+          "role",
+          "option"
+        );
 
         button.setAttribute(
           "aria-selected",
@@ -258,6 +430,10 @@ export class TeamSearch {
           )
         );
 
+
+        // =================================
+        // TEAM BADGE
+        // =================================
 
         const crest = document.createElement("span");
 
@@ -271,20 +447,30 @@ export class TeamSearch {
           .toUpperCase();
 
 
+        // =================================
+        // TEAM NAME
+        // =================================
+
         const name = document.createElement("span");
 
         name.className = "suggestion-name";
+
         name.textContent = team.name;
+
 
         button.append(crest, name);
 
 
-        // Show favorite star
+        // =================================
+        // FAVORITE STAR
+        // =================================
+
         if (this.isFavorite(team.id)) {
 
           const star = document.createElement("span");
 
           star.className = "star";
+
           star.textContent = "★";
 
           star.setAttribute(
@@ -293,7 +479,9 @@ export class TeamSearch {
           );
 
           button.appendChild(star);
+
         }
+
 
         this.suggestions.appendChild(button);
 
@@ -301,24 +489,43 @@ export class TeamSearch {
     );
 
 
+    // =====================================
+    // OPEN THE DROPDOWN
+    // =====================================
+
     this.suggestions.hidden = false;
 
     this.input.setAttribute(
       "aria-expanded",
       "true"
     );
+
+
+    // Always start scrolling at the top
+    this.suggestions.scrollTop = 0;
+
   }
 
 
-  // Keyboard navigation
+  // =====================================
+  // KEYBOARD NAVIGATION
+  // =====================================
+
   onKeydown(event) {
 
+    // Escape closes the dropdown
     if (event.key === "Escape") {
 
       this.close(true);
+
       return;
+
     }
 
+
+    // =====================================
+    // ARROW UP AND DOWN
+    // =====================================
 
     if (
       event.key === "ArrowDown" ||
@@ -327,16 +534,23 @@ export class TeamSearch {
 
       event.preventDefault();
 
+
+      // Open all clubs if closed
       if (this.suggestions.hidden) {
-        this.show();
+
+        this.show(true);
+
       }
+
 
       if (!this.visibleTeams.length) {
         return;
       }
 
+
       const step =
         event.key === "ArrowDown" ? 1 : -1;
+
 
       this.activeIndex = (
         this.activeIndex +
@@ -345,24 +559,54 @@ export class TeamSearch {
       ) % this.visibleTeams.length;
 
 
-      this.suggestions
-        .querySelectorAll(".suggestion")
-        .forEach((button, index) => {
+      const options = this.suggestions
+        .querySelectorAll(".suggestion");
+
+
+      options.forEach(
+        (button, index) => {
+
+          const active =
+            index === this.activeIndex;
 
           button.classList.toggle(
             "active",
-            index === this.activeIndex
+            active
           );
 
+        }
+      );
+
+
+      // =================================
+      // AUTOMATICALLY SCROLL TO
+      // HIGHLIGHTED TEAM
+      // =================================
+
+      const activeOption =
+        options[this.activeIndex];
+
+
+      if (activeOption) {
+
+        activeOption.scrollIntoView({
+          behavior: "auto",
+          block: "nearest"
         });
 
+        this.input.setAttribute(
+          "aria-activedescendant",
+          activeOption.id
+        );
 
-      this.input.setAttribute(
-        "aria-activedescendant",
-        `${this.suggestions.id}-option-${this.activeIndex}`
-      );
+      }
+
     }
 
+
+    // =====================================
+    // ENTER SELECTS HIGHLIGHTED TEAM
+    // =====================================
 
     if (
       event.key === "Enter" &&
@@ -371,33 +615,48 @@ export class TeamSearch {
 
       event.preventDefault();
 
+
       if (this.activeIndex >= 0) {
 
+        const selected =
+          this.visibleTeams[this.activeIndex];
+
         this.selectTeam(
-          Number(
-            this.visibleTeams[this.activeIndex].id
-          )
+          Number(selected.id)
         );
 
       } else if (
         this.visibleTeams.length === 1
       ) {
 
+        // Automatically select if only
+        // one matching club exists
+
         this.selectTeam(
           Number(this.visibleTeams[0].id)
         );
 
       }
+
     }
 
   }
 
 
-  // Refresh favorites ordering
+  // =====================================
+  // REFRESH FAVORITES
+  // =====================================
+
   refresh() {
 
     if (!this.suggestions.hidden) {
-      this.show();
+
+      this.show(
+        this.input.value === (
+          this.selectedTeam()?.name ?? ""
+        )
+      );
+
     }
 
   }
