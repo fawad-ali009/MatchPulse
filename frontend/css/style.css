@@ -884,3 +884,257 @@ a {
         transform: translateY(0);
     }
 }
+
+
+
+/* ========================================
+   SPRINT 03 - TEAM COMPARISON
+======================================== */
+
+.comparison-section {
+    padding-top: 65px;
+    padding-bottom: 35px;
+}
+
+.comparison-subtitle {
+    color: #aab9db;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+.compare-button {
+    background: linear-gradient(135deg, #16d5fa, #6199ff);
+    border: none;
+    border-radius: 12px;
+    padding: 15px 23px;
+    color: #07144b;
+    font-weight: 800;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.compare-button:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px #00aaff35;
+}
+
+.compare-button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.comparison-hint,
+.comparison-status {
+    font-size: 13px;
+    color: #a9bce5;
+    line-height: 1.7;
+    margin-bottom: 15px;
+}
+
+.comparison-status.error {
+    color: #ff9cae;
+}
+
+.comparison-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 24px;
+}
+
+.comparison-team-card {
+    background: linear-gradient(145deg, #17267a, #0b1648);
+    border: 1px solid #4058b4;
+    border-radius: 20px;
+    padding: 27px;
+}
+
+.comparison-team-tag {
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: bold;
+    color: #55e3ff;
+}
+
+.comparison-team-card h3 {
+    margin: 15px 0 8px;
+    font-size: clamp(20px, 3vw, 27px);
+}
+
+.comparison-team-card > p {
+    color: #aabce5;
+    font-size: 13px;
+}
+
+.comparison-quick-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 27px;
+}
+
+.comparison-quick-stat {
+    background: #192d7c;
+    border-radius: 12px;
+    text-align: center;
+    padding: 18px 8px;
+}
+
+.comparison-quick-stat strong {
+    display: block;
+    font-size: clamp(17px, 2vw, 25px);
+    color: #6be7ff;
+}
+
+.comparison-quick-stat span {
+    display: block;
+    margin-top: 9px;
+    font-size: 11px;
+    color: #adbee7;
+}
+
+.comparison-chart-panel {
+    margin-top: 25px;
+    background: linear-gradient(155deg, #101c63, #0b1541);
+    border: 1px solid #354eaa;
+    border-radius: 22px;
+    padding: 30px;
+}
+
+.comparison-chart-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+.comparison-chart-heading h3 {
+    font-size: 24px;
+    margin-top: 10px;
+}
+
+.metric-control label {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 8px;
+    color: #b3c8ef;
+}
+
+.metric-control select {
+    border: 1px solid #5473c7;
+    background: #15266d;
+    color: white;
+    border-radius: 10px;
+    padding: 12px;
+    min-width: 230px;
+    max-width: 100%;
+    cursor: pointer;
+}
+
+.metric-control select:focus {
+    outline: 2px solid #28dfff;
+}
+
+.comparison-chart {
+    display: grid;
+    gap: 28px;
+}
+
+.team-chart-entry {
+    display: grid;
+    gap: 12px;
+}
+
+.team-chart-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    font-size: 15px;
+}
+
+.team-chart-heading strong {
+    color: #e8efff;
+    font-size: 20px;
+}
+
+.team-chart-track {
+    background: #293a81;
+    border-radius: 30px;
+    height: 23px;
+    overflow: hidden;
+}
+
+.team-chart-fill {
+    height: 100%;
+    border-radius: 30px;
+    transition: width .55s ease;
+}
+
+.team-chart-fill.home-chart {
+    background: linear-gradient(90deg, #087cf5, #23e0fb);
+}
+
+.team-chart-fill.away-chart {
+    background: linear-gradient(90deg, #7852ed, #bc93ff);
+}
+
+.comparison-disclaimer {
+    color: #9eafd9;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 30px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* Responsive */
+
+@media (max-width: 800px) {
+
+    .comparison-section .section-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .comparison-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .comparison-chart-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .metric-control select {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .comparison-team-card,
+    .comparison-chart-panel {
+        padding: 20px;
+    }
+
+    .comparison-quick-stats {
+        gap: 6px;
+    }
+
+    .comparison-quick-stat {
+        padding: 14px 5px;
+    }
+
+    .comparison-quick-stat span {
+        font-size: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .team-chart-fill {
+        transition: none;
+    }
+}

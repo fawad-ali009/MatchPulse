@@ -1,4 +1,4 @@
-
+import { initTeamComparison } from "./teamComparison.js";
 // ========================================
 // MATCHPULSE - MAIN JAVASCRIPT
 // ========================================
@@ -507,3 +507,7 @@ predictButton.addEventListener("click", predictMatch);
 
 // Load teams automatically
 loadTeams();
+
+
+// Initialize Sprint 03
+initTeamComparison();

@@ -75,6 +75,55 @@ def predict_match():
         }), 500
 
 
+# =====================================
+# API: COMPARE TWO TEAMS
+# =====================================
+
+@app.get("/api/compare")
+def compare_teams():
+
+    # Example:
+    # /api/compare?home_id=10&away_id=20
+
+    home_id = request.args.get(
+        "home_id",
+        type=int
+    )
+
+    away_id = request.args.get(
+        "away_id",
+        type=int
+    )
+
+    if home_id is None or away_id is None:
+        return jsonify({
+            "error": "Valid home and away team IDs are required."
+        }), 400
+
+    try:
+
+        comparison = predictor.compare_teams(
+            home_id,
+            away_id
+        )
+
+        return jsonify(comparison)
+
+    except ValueError as error:
+
+        return jsonify({
+            "error": str(error)
+        }), 400
+
+    except Exception:
+
+        app.logger.exception("Team comparison failed")
+
+        return jsonify({
+            "error": "Unable to compare teams."
+        }), 500
+
+
 if __name__ == "__main__":
 
     print("\nStarting MatchPulse...")

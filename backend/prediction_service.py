@@ -139,3 +139,115 @@ class PredictionService:
             "historical_data_until": self.latest_date,
             "model_name": "Logistic Regression"
         }
+
+
+    # =====================================
+    # HISTORICAL TEAM STATISTICS
+    # =====================================
+
+    def get_team_summary(self, team_id):
+
+        if team_id not in self.team_lookup:
+            raise ValueError("Team not found.")
+
+        # Get all historical matches for this team
+        history = self.history[
+            self.history["teamID"] == team_id
+        ].copy()
+
+        history = history.sort_values(
+            ["date", "gameID"]
+        )
+
+        if history.empty:
+            raise ValueError(
+                "No historical matches found for this team."
+            )
+
+        # Last five completed matches
+        recent = history.tail(5)
+
+        # Matches played at home and away
+        home_matches = history[
+            history["location"] == "h"
+        ]
+
+        away_matches = history[
+            history["location"] == "a"
+        ]
+
+        # Convert pandas numerical values into JSON-safe values
+        def safe_number(value, decimals=2):
+
+            if pd.isna(value):
+                return None
+
+            return round(float(value), decimals)
+
+        # Calculate historical win rates
+        home_win_rate = None
+        away_win_rate = None
+
+        if not home_matches.empty:
+            home_win_rate = safe_number(
+                (home_matches["points"] == 3).mean() * 100,
+                1
+            )
+
+        if not away_matches.empty:
+            away_win_rate = safe_number(
+                (away_matches["points"] == 3).mean() * 100,
+                1
+            )
+
+        return {
+            "team_id": team_id,
+            "name": self.team_lookup[team_id],
+            "matches_played": len(history),
+            "metrics": {
+                "avg_goals": safe_number(
+                    history["goals"].mean()
+                ),
+                "avg_conceded": safe_number(
+                    history["conceded_goals"].mean()
+                ),
+                "avg_xgoals": safe_number(
+                    history["xGoals"].mean()
+                ),
+                "avg_shots": safe_number(
+                    history["shots"].mean()
+                ),
+                "avg_shots_on_target": safe_number(
+                    history["shotsOnTarget"].mean()
+                ),
+                "avg_corners": safe_number(
+                    history["corners"].mean()
+                ),
+                "form_points_5": int(
+                    recent["points"].sum()
+                ),
+                "home_win_rate": home_win_rate,
+                "away_win_rate": away_win_rate
+            }
+        }
+
+    # =====================================
+    # COMPARE TWO TEAMS
+    # =====================================
+
+    def compare_teams(self, home_id, away_id):
+
+        if type(home_id) is not int or type(away_id) is not int:
+            raise ValueError("Invalid team IDs.")
+
+        if home_id == away_id:
+            raise ValueError(
+                "Please select two different teams."
+            )
+
+        return {
+            "home": self.get_team_summary(home_id),
+            "away": self.get_team_summary(away_id),
+            "historical_data_until": self.latest_date,
+            "comparison_type": "historical_team_statistics"
+        }
