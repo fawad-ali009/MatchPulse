@@ -1,935 +1,664 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <meta name="description"
-          content="MatchPulse - Football Match Predictions and Historical Team Analytics">
-
-    <title>MatchPulse | Football Analytics & Predictions</title>
-
-    <link rel="stylesheet" href="/static/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MatchPulse — historical football predictions, team comparison and personal match analytics.">
+  <meta name="theme-color" content="#07134c">
+  <title>MatchPulse | Football Intelligence</title>
+  <link rel="stylesheet" href="/static/css/style.css">
 </head>
-
 <body>
 
-    <!-- ===================================
-         1. HEADER AND NAVIGATION
-    ==================================== -->
+  <!-- HEADER & HERO -->
+  <header class="top-section" id="top">
+    <nav class="navbar shell" aria-label="Main navigation">
+      <a href="#top" class="brand" aria-label="MatchPulse home">
+        <span class="brand-icon" aria-hidden="true">⚽</span>
+        <span>Match<span class="accent-text">Pulse</span></span>
+      </a>
 
-    <header class="top-section">
+      <button class="menu-toggle" id="menuToggle"
+              type="button" aria-label="Toggle navigation"
+              aria-expanded="false">☰</button>
 
-        <nav class="navbar shell">
+      <div class="nav-links" id="navLinks">
+        <a href="#predictor">Predictor</a>
+        <a href="#leagues">Leagues</a>
+        <a href="#comparison">Compare</a>
+        <a href="#clubhouse">My Clubhouse</a>
+        <a href="#insights">Analytics</a>
+      </div>
 
-            <a href="#" class="brand">
-                <span class="brand-icon">⚽</span>
-                <span>
-                    Match<span class="accent-text">Pulse</span>
-                </span>
-            </a>
+      <button type="button" class="connection-button"
+              id="healthButton" aria-label="Check backend connection">
+        <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+        <span id="connectionLabel">Check Connection</span>
+      </button>
+    </nav>
 
-            <button
-                class="menu-toggle"
-                id="menuToggle"
-                type="button"
-                aria-label="Toggle navigation"
-                aria-expanded="false">
-                ☰
-            </button>
+    <section class="hero shell">
+      <div class="hero-content">
+        <span class="hero-kicker">
+          EUROPEAN FOOTBALL · DATA-DRIVEN INSIGHTS
+        </span>
 
-            <div class="nav-links" id="navLinks">
+        <h1>
+          Beyond the score.
+          <span>Understand the game.</span>
+        </h1>
 
-                <a href="#predictor">Predictor</a>
+        <p>
+          Discover historical team performance, compare
+          European clubs and explore match outcomes through
+          your own trained machine-learning model.
+        </p>
 
-                <a href="#leagues">Leagues</a>
+        <div class="hero-actions">
+          <a href="#predictor" class="primary-action">
+            Predict a Match
+            <span aria-hidden="true">↗</span>
+          </a>
 
-                <a href="#comparison">Compare Teams</a>
+          <a href="#clubhouse" class="secondary-action">
+            My Clubhouse
+          </a>
+        </div>
 
-                <a href="#insights">Analytics</a>
+        <span class="hero-footnote">
+          Historical research model · Data through 2021 ·
+          Not a live forecast
+        </span>
+      </div>
 
-                <a href="#about">About</a>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
 
+        <div class="central-ball">⚽</div>
+
+        <div class="floating-label label-one">
+          <strong>32</strong>
+          <span>Historical features</span>
+        </div>
+
+        <div class="floating-label label-two">
+          <strong>5</strong>
+          <span>European leagues</span>
+        </div>
+
+        <div class="floating-label label-three">
+          <strong>146</strong>
+          <span>Clubs in dataset</span>
+        </div>
+      </div>
+    </section>
+  </header>
+
+
+  <!-- EUROPEAN LEAGUES -->
+  <section class="league-section" id="leagues">
+    <div class="shell">
+
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">THE BIG FIVE</span>
+          <h2>Explore Europe's leagues</h2>
+        </div>
+
+        <div class="carousel-controls">
+          <button type="button" id="leaguePrev"
+                  aria-label="Scroll leagues left">‹</button>
+          <button type="button" id="leagueNext"
+                  aria-label="Scroll leagues right">›</button>
+        </div>
+      </div>
+
+      <div class="league-scroll" id="leagueScroll"
+           aria-label="European league selection">
+
+        <button type="button" class="league-tile active"
+                data-league="Premier League">
+          <span class="league-circle premier">PL</span>
+          <strong>Premier League</strong>
+          <small>England</small>
+        </button>
+
+        <button type="button" class="league-tile"
+                data-league="La Liga">
+          <span class="league-circle laliga">LL</span>
+          <strong>La Liga</strong>
+          <small>Spain</small>
+        </button>
+
+        <button type="button" class="league-tile"
+                data-league="Serie A">
+          <span class="league-circle seriea">SA</span>
+          <strong>Serie A</strong>
+          <small>Italy</small>
+        </button>
+
+        <button type="button" class="league-tile"
+                data-league="Bundesliga">
+          <span class="league-circle bundesliga">BL</span>
+          <strong>Bundesliga</strong>
+          <small>Germany</small>
+        </button>
+
+        <button type="button" class="league-tile"
+                data-league="Ligue 1">
+          <span class="league-circle ligue1">L1</span>
+          <strong>Ligue 1</strong>
+          <small>France</small>
+        </button>
+
+      </div>
+
+      <div class="selected-league">
+        <span class="mini-indicator" aria-hidden="true"></span>
+
+        <span>
+          Exploring:
+          <strong id="selectedLeagueName">Premier League</strong>
+        </span>
+
+        <span id="selectedLeagueDescription">
+          English top-flight football
+        </span>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- PREDICTOR AND MODEL INSIGHTS -->
+  <main class="shell main-grid" id="predictor">
+
+    <section class="predictor-card"
+             aria-labelledby="predictorHeading">
+
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">MATCH INTELLIGENCE</span>
+          <h2 id="predictorHeading">Match Predictor</h2>
+          <p>
+            Search for two clubs to generate a
+            model-based historical prediction.
+          </p>
+        </div>
+
+        <span class="development-tag">ML POWERED</span>
+      </div>
+
+      <div class="matchup">
+
+        <!-- HOME TEAM -->
+        <div class="team-selection">
+          <span class="team-label">HOME TEAM</span>
+
+          <div class="team-placeholder" id="homeBadge">H</div>
+
+          <label for="homeSearch">Find home club</label>
+
+          <div class="team-search">
+            <input
+              id="homeSearch"
+              type="search"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="homeSuggestions"
+              autocomplete="off"
+              placeholder="Loading clubs..."
+              disabled
+            >
+
+            <span class="search-icon" aria-hidden="true">⌕</span>
+
+            <div class="suggestions"
+                 id="homeSuggestions"
+                 role="listbox"
+                 aria-label="Home team suggestions"
+                 hidden>
             </div>
+          </div>
 
-            <button
-                type="button"
-                class="connection-button"
-                id="healthButton">
+          <!-- Hidden original team selector, kept for API integration -->
+          <select id="homeTeam"
+                  class="native-team-select"
+                  aria-label="Selected home team"
+                  tabindex="-1"
+                  disabled>
+            <option value="">Loading teams...</option>
+          </select>
 
-                <span
-                    class="status-dot"
-                    id="statusDot">
-                </span>
-
-                <span id="connectionLabel">
-                    Check Connection
-                </span>
-
-            </button>
-
-        </nav>
+          <button type="button"
+                  id="favoriteHomeButton"
+                  class="favorite-toggle"
+                  aria-label="Save home team to favorites"
+                  disabled>
+            ☆ Add to favorites
+          </button>
+        </div>
 
 
-        <!-- ===================================
-             2. HERO SECTION
-        ==================================== -->
+        <!-- VS -->
+        <div class="versus" aria-hidden="true">VS</div>
 
-        <section class="hero shell">
 
-            <div class="hero-content">
+        <!-- AWAY TEAM -->
+        <div class="team-selection">
+          <span class="team-label">AWAY TEAM</span>
 
-                <span class="hero-kicker">
-                    FOOTBALL INTELLIGENCE PLATFORM
-                </span>
+          <div class="team-placeholder" id="awayBadge">A</div>
 
-                <h1>
-                    Beyond the score.
-                    <span>Understand the game.</span>
-                </h1>
+          <label for="awaySearch">Find away club</label>
 
-                <p>
-                    Explore European football through historical
-                    statistics, data-driven insights, and our
-                    trained Machine Learning prediction system.
-                </p>
+          <div class="team-search">
+            <input
+              id="awaySearch"
+              type="search"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="awaySuggestions"
+              autocomplete="off"
+              placeholder="Loading clubs..."
+              disabled
+            >
 
-                <div class="hero-actions">
+            <span class="search-icon" aria-hidden="true">⌕</span>
 
-                    <a href="#predictor" class="primary-action">
-                        Predict a Match
-                        <span>↗</span>
-                    </a>
-
-                    <a href="#comparison" class="secondary-action">
-                        Compare Teams
-                    </a>
-
-                </div>
-
-                <span class="hero-footnote">
-                    Historical Machine Learning Research Project
-                </span>
-
+            <div class="suggestions"
+                 id="awaySuggestions"
+                 role="listbox"
+                 aria-label="Away team suggestions"
+                 hidden>
             </div>
+          </div>
+
+          <select id="awayTeam"
+                  class="native-team-select"
+                  aria-label="Selected away team"
+                  tabindex="-1"
+                  disabled>
+            <option value="">Loading teams...</option>
+          </select>
+
+          <button type="button"
+                  id="favoriteAwayButton"
+                  class="favorite-toggle"
+                  aria-label="Save away team to favorites"
+                  disabled>
+            ☆ Add to favorites
+          </button>
+        </div>
+
+      </div>
+
+      <button type="button"
+              id="predictButton"
+              class="predict-button"
+              disabled>
+        Predict Match
+        <span aria-hidden="true">↗</span>
+      </button>
+
+      <p id="predictionStatus"
+         class="prediction-status"
+         role="status"
+         aria-live="polite"></p>
 
 
-            <!-- Decorative Football Illustration -->
+      <!-- PREDICTION RESULTS -->
+      <div id="predictionResult"
+           class="prediction-result"
+           hidden>
 
-            <div class="hero-visual">
+        <span class="eyebrow">PREDICTION RESULT</span>
 
-                <div class="orbit orbit-one"></div>
+        <h3 id="resultMatchup">Home vs Away</h3>
 
-                <div class="orbit orbit-two"></div>
+        <div class="winner-panel">
+          <span>MOST LIKELY OUTCOME</span>
+          <strong id="predictedOutcome">--</strong>
+        </div>
 
-                <div class="central-ball">⚽</div>
+        <div class="prediction-probabilities">
 
-                <div class="floating-label label-one">
-                    <span>32</span>
-                    Historical Features
-                </div>
+          <div class="prob-row">
+            <span>Home Win</span>
+            <strong id="homePercent">0%</strong>
+          </div>
+          <div class="prob-track">
+            <div id="homeBar" class="prob-fill home-bar"></div>
+          </div>
 
-                <div class="floating-label label-two">
-                    <span>5</span>
-                    European Leagues
-                </div>
+          <div class="prob-row">
+            <span>Draw</span>
+            <strong id="drawPercent">0%</strong>
+          </div>
+          <div class="prob-track">
+            <div id="drawBar" class="prob-fill draw-bar"></div>
+          </div>
 
-            </div>
-
-        </section>
-
-    </header>
-
-
-    <!-- ===================================
-         3. EUROPEAN LEAGUES SECTION
-    ==================================== -->
-
-    <section class="league-section" id="leagues">
-
-        <div class="shell">
-
-            <div class="section-heading">
-
-                <div>
-                    <span class="eyebrow">
-                        EUROPEAN FOOTBALL
-                    </span>
-
-                    <h2>Explore the Leagues</h2>
-                </div>
-
-                <div class="carousel-controls">
-
-                    <button
-                        type="button"
-                        id="leaguePrev"
-                        aria-label="Scroll leagues left">
-                        ‹
-                    </button>
-
-                    <button
-                        type="button"
-                        id="leagueNext"
-                        aria-label="Scroll leagues right">
-                        ›
-                    </button>
-
-                </div>
-
-            </div>
-
-
-            <!-- League Cards -->
-
-            <div class="league-scroll" id="leagueScroll">
-
-                <button
-                    type="button"
-                    class="league-tile active"
-                    data-league="Premier League">
-
-                    <span class="league-circle premier">
-                        PL
-                    </span>
-
-                    <strong>Premier League</strong>
-
-                    <small>England</small>
-
-                </button>
-
-
-                <button
-                    type="button"
-                    class="league-tile"
-                    data-league="La Liga">
-
-                    <span class="league-circle laliga">
-                        LL
-                    </span>
-
-                    <strong>La Liga</strong>
-
-                    <small>Spain</small>
-
-                </button>
-
-
-                <button
-                    type="button"
-                    class="league-tile"
-                    data-league="Serie A">
-
-                    <span class="league-circle seriea">
-                        SA
-                    </span>
-
-                    <strong>Serie A</strong>
-
-                    <small>Italy</small>
-
-                </button>
-
-
-                <button
-                    type="button"
-                    class="league-tile"
-                    data-league="Bundesliga">
-
-                    <span class="league-circle bundesliga">
-                        BL
-                    </span>
-
-                    <strong>Bundesliga</strong>
-
-                    <small>Germany</small>
-
-                </button>
-
-
-                <button
-                    type="button"
-                    class="league-tile"
-                    data-league="Ligue 1">
-
-                    <span class="league-circle ligue1">
-                        L1
-                    </span>
-
-                    <strong>Ligue 1</strong>
-
-                    <small>France</small>
-
-                </button>
-
-            </div>
-
-
-            <!-- Currently Selected League -->
-
-            <div class="selected-league">
-
-                <span class="mini-indicator"></span>
-
-                <span>
-                    Exploring:
-                    <strong id="selectedLeagueName">
-                        Premier League
-                    </strong>
-                </span>
-
-                <span id="selectedLeagueDescription">
-                    English top-flight football
-                </span>
-
-            </div>
+          <div class="prob-row">
+            <span>Away Win</span>
+            <strong id="awayPercent">0%</strong>
+          </div>
+          <div class="prob-track">
+            <div id="awayBar" class="prob-fill away-bar"></div>
+          </div>
 
         </div>
+
+        <p class="prediction-disclaimer"
+           id="predictionDisclaimer"></p>
+      </div>
+
+      <div class="predictor-notice">
+        <span aria-hidden="true">ⓘ</span>
+        Model outputs are estimates from historical data.
+        Probabilities are not calibrated and results are not
+        guaranteed.
+      </div>
 
     </section>
 
 
-    <!-- ===================================
-         4. MAIN MATCH PREDICTOR
-    ==================================== -->
+    <!-- MODEL ANALYTICS SIDEBAR -->
+    <aside class="insights-card" id="insights">
 
-    <main class="shell main-grid" id="predictor">
+      <div class="sidebar-heading">
+        <span class="eyebrow">MODEL ANALYTICS</span>
+        <h2>Project Insights</h2>
+        <p>
+          Results from your completed Machine Learning experiments.
+        </p>
+      </div>
 
-        <section class="predictor-card">
+      <div class="insight-feature">
+        <span>RESERVED HISTORICAL TEST</span>
+        <strong>50.75%</strong>
+        <small>Accuracy across 2,327 matches</small>
+      </div>
 
-            <div class="panel-heading">
+      <div class="insight-row">
+        <div class="insight-icon">◈</div>
+        <div>
+          <strong>0.4803</strong>
+          <span>Historical test macro F1</span>
+        </div>
+      </div>
 
-                <div>
+      <div class="insight-row">
+        <div class="insight-icon">◉</div>
+        <div>
+          <strong>52.0%</strong>
+          <span>2021/22 external sample accuracy</span>
+        </div>
+      </div>
 
-                    <span class="eyebrow">
-                        MATCH INTELLIGENCE
-                    </span>
+      <div class="insight-row">
+        <div class="insight-icon">◎</div>
+        <div>
+          <strong>Logistic Regression</strong>
+          <span>Selected ML model</span>
+        </div>
+      </div>
 
-                    <h2>Match Predictor</h2>
+      <div class="system-panel">
+        <span class="eyebrow">SYSTEM STATUS</span>
+        <p id="systemMessage" role="status">
+          Checking Flask backend...
+        </p>
+      </div>
 
-                    <p>
-                        Choose two football clubs and generate
-                        a Machine Learning prediction.
-                    </p>
+    </aside>
 
-                </div>
+  </main>
 
-                <span class="development-tag">
-                    ML POWERED
-                </span>
 
+  <!-- HISTORICAL TEAM COMPARISON -->
+  <section class="comparison-section shell" id="comparison">
+
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">HISTORICAL PERFORMANCE</span>
+        <h2>Team Comparison</h2>
+        <p class="comparison-subtitle">
+          Compare goals, expected goals, shots and recent
+          form across the two selected clubs.
+        </p>
+      </div>
+
+      <button type="button"
+              id="compareButton"
+              class="compare-button"
+              disabled>
+        Compare Selected Teams ↗
+      </button>
+    </div>
+
+    <p class="comparison-hint">
+      Choose both clubs in the Match Predictor above, then select
+      <strong>Compare Selected Teams</strong>.
+    </p>
+
+    <p id="comparisonStatus"
+       class="comparison-status"
+       role="status"
+       aria-live="polite"></p>
+
+    <div id="comparisonResults" hidden>
+
+      <div id="comparisonCards" class="comparison-cards"></div>
+
+      <div class="comparison-chart-panel">
+
+        <div class="comparison-chart-heading">
+          <div>
+            <span class="eyebrow">PERFORMANCE ANALYSIS</span>
+            <h3>Compare Statistics</h3>
+          </div>
+
+          <div class="metric-control">
+            <label for="comparisonMetric">Choose a metric</label>
+            <select id="comparisonMetric"></select>
+          </div>
+        </div>
+
+        <div id="metricChart" class="comparison-chart"></div>
+
+        <p id="comparisonDisclaimer"
+           class="comparison-disclaimer"></p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- SPRINT 04: MY CLUBHOUSE -->
+  <section class="clubhouse-section" id="clubhouse">
+    <div class="shell">
+
+      <div class="section-heading clubhouse-heading">
+        <div>
+          <span class="eyebrow">YOUR PERSONAL WORKSPACE</span>
+          <h2>My Clubhouse</h2>
+          <p class="comparison-subtitle">
+            Save clubs and revisit predictions.
+            Everything stays in this browser.
+          </p>
+        </div>
+
+        <span class="local-label">◉ SAVED LOCALLY</span>
+      </div>
+
+
+      <div class="clubhouse-grid">
+
+        <!-- FAVORITE CLUBS -->
+        <section class="saved-panel"
+                 aria-labelledby="favoritesHeading">
+
+          <div class="saved-panel-header">
+            <div>
+              <span class="eyebrow">QUICK ACCESS</span>
+              <h3 id="favoritesHeading">Favorite Clubs</h3>
             </div>
 
-
-            <!-- Matchup Selection -->
-
-            <div class="matchup">
-
-                <!-- Home Team -->
-
-                <div class="team-selection">
-
-                    <span class="team-label">
-                        HOME TEAM
-                    </span>
-
-                    <div
-                        class="team-placeholder"
-                        id="homeBadge">
-                        H
-                    </div>
-
-                    <label for="homeTeam">
-                        Select Home Team
-                    </label>
-
-                    <select id="homeTeam" disabled>
-
-                        <option value="">
-                            Loading teams...
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                <!-- VS -->
-
-                <div class="versus">
-                    <span>VS</span>
-                </div>
-
-
-                <!-- Away Team -->
-
-                <div class="team-selection">
-
-                    <span class="team-label">
-                        AWAY TEAM
-                    </span>
-
-                    <div
-                        class="team-placeholder"
-                        id="awayBadge">
-                        A
-                    </div>
-
-                    <label for="awayTeam">
-                        Select Away Team
-                    </label>
-
-                    <select id="awayTeam" disabled>
-
-                        <option value="">
-                            Loading teams...
-                        </option>
-
-                    </select>
-
-                </div>
-
-            </div>
-
-
-            <!-- Predict Button -->
-
-            <button
-                type="button"
-                id="predictButton"
-                class="predict-button"
-                disabled>
-
-                Predict Match
-                <span>↗</span>
-
-            </button>
-
-
-            <!-- Prediction Status -->
-
-            <p
-                id="predictionStatus"
-                class="prediction-status"
-                role="status"
-                aria-live="polite">
-            </p>
-
-
-            <!-- ===================================
-                 5. ML PREDICTION RESULTS
-            ==================================== -->
-
-            <div
-                id="predictionResult"
-                class="prediction-result"
-                hidden>
-
-                <span class="eyebrow">
-                    PREDICTION RESULT
-                </span>
-
-                <h3 id="resultMatchup">
-                    Home Team vs Away Team
-                </h3>
-
-
-                <!-- Predicted Outcome -->
-
-                <div class="winner-panel">
-
-                    <span>
-                        MOST LIKELY OUTCOME
-                    </span>
-
-                    <strong id="predictedOutcome">
-                        --
-                    </strong>
-
-                </div>
-
-
-                <!-- Prediction Probability Bars -->
-
-                <div class="prediction-probabilities">
-
-                    <!-- Home Win -->
-
-                    <div class="prob-row">
-
-                        <span>Home Win</span>
-
-                        <strong id="homePercent">
-                            0%
-                        </strong>
-
-                    </div>
-
-                    <div class="prob-track">
-
-                        <div
-                            id="homeBar"
-                            class="prob-fill home-bar">
-                        </div>
-
-                    </div>
-
-
-                    <!-- Draw -->
-
-                    <div class="prob-row">
-
-                        <span>Draw</span>
-
-                        <strong id="drawPercent">
-                            0%
-                        </strong>
-
-                    </div>
-
-                    <div class="prob-track">
-
-                        <div
-                            id="drawBar"
-                            class="prob-fill draw-bar">
-                        </div>
-
-                    </div>
-
-
-                    <!-- Away Win -->
-
-                    <div class="prob-row">
-
-                        <span>Away Win</span>
-
-                        <strong id="awayPercent">
-                            0%
-                        </strong>
-
-                    </div>
-
-                    <div class="prob-track">
-
-                        <div
-                            id="awayBar"
-                            class="prob-fill away-bar">
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- Model Disclaimer -->
-
-                <p
-                    id="predictionDisclaimer"
-                    class="prediction-disclaimer">
-                </p>
-
-            </div>
-
-
-            <!-- General Prediction Notice -->
-
-            <div class="predictor-notice">
-
-                <span>ⓘ</span>
-
-                Predictions use historical team statistics.
-                Model probabilities are not calibrated,
-                and outcomes are not guaranteed.
-
-            </div>
+            <span class="pill-count" id="favoriteCount">
+              0 saved
+            </span>
+          </div>
+
+          <p class="panel-description">
+            Tap ☆ beside either selected club to save it.
+            Reuse a favorite as Home or Away.
+          </p>
+
+          <div id="favoritesList" class="favorites-list"></div>
 
         </section>
 
 
-        <!-- ===================================
-             6. PROJECT ANALYTICS SIDEBAR
-        ==================================== -->
+        <!-- PREDICTION HISTORY -->
+        <section class="saved-panel history-panel"
+                 aria-labelledby="historyHeading">
 
-        <aside class="insights-card" id="insights">
-
-            <div class="sidebar-heading">
-
-                <span class="eyebrow">
-                    MODEL ANALYTICS
-                </span>
-
-                <h2>Project Insights</h2>
-
-                <p>
-                    Actual results from our completed
-                    Machine Learning experiments.
-                </p>
-
+          <div class="saved-panel-header">
+            <div>
+              <span class="eyebrow">YOUR PREDICTIONS</span>
+              <h3 id="historyHeading">Match History</h3>
             </div>
 
+            <span class="pill-count" id="historyCount">
+              0 saved
+            </span>
+          </div>
 
-            <!-- Main Performance -->
-
-            <div class="insight-feature">
-
-                <span>
-                    RESERVED HISTORICAL TEST
-                </span>
-
-                <strong>50.75%</strong>
-
-                <small>
-                    Accuracy across 2,327 matches
-                </small>
-
-            </div>
-
-
-            <!-- F1 Score -->
-
-            <div class="insight-row">
-
-                <div class="insight-icon">◈</div>
-
-                <div>
-
-                    <strong>0.4803</strong>
-
-                    <span>
-                        Historical Test Macro F1
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <!-- External Evaluation -->
-
-            <div class="insight-row">
-
-                <div class="insight-icon">◉</div>
-
-                <div>
-
-                    <strong>52.0%</strong>
-
-                    <span>
-                        2021/22 External Sample Accuracy
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <!-- Selected Model -->
-
-            <div class="insight-row">
-
-                <div class="insight-icon">◎</div>
-
-                <div>
-
-                    <strong>Logistic Regression</strong>
-
-                    <span>
-                        Selected Machine Learning Model
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <!-- Backend System Status -->
-
-            <div class="system-panel">
-
-                <span class="eyebrow">
-                    SYSTEM STATUS
-                </span>
-
-                <p id="systemMessage" role="status">
-                    Checking Flask backend...
-                </p>
-
-            </div>
-
-        </aside>
-
-    </main>
-
-
-    <!-- ===================================
-         7. SPRINT 03 - TEAM COMPARISON
-    ==================================== -->
-
-    <section class="comparison-section shell" id="comparison">
-
-        <div class="section-heading">
+          <div class="history-stats">
 
             <div>
-
-                <span class="eyebrow">
-                    HISTORICAL PERFORMANCE
-                </span>
-
-                <h2>Team Comparison</h2>
-
-                <p class="comparison-subtitle">
-
-                    Compare real historical statistics of
-                    two football teams, including goals,
-                    expected goals, shots, and recent form.
-
-                </p>
-
+              <strong id="historyTotal">0</strong>
+              <span>Predictions</span>
             </div>
 
+            <div>
+              <strong id="historyClubs">0</strong>
+              <span>Clubs used</span>
+            </div>
 
-            <!-- Compare Button -->
+            <div>
+              <strong id="historyTopResult">—</strong>
+              <span>Most predicted</span>
+            </div>
 
-            <button
-                type="button"
-                id="compareButton"
-                class="compare-button"
-                disabled>
+          </div>
 
-                Compare Selected Teams ↗
+          <div class="history-tools">
 
+            <label class="sr-only" for="historySearch">
+              Search past predictions
+            </label>
+
+            <input id="historySearch"
+                   type="search"
+                   placeholder="Search clubs or results..."
+                   autocomplete="off">
+
+            <button id="exportHistory"
+                    type="button"
+                    class="tool-button">
+              ↓ Export CSV
             </button>
 
-        </div>
+            <button id="clearHistory"
+                    type="button"
+                    class="tool-button danger-button">
+              Clear all
+            </button>
+
+          </div>
+
+          <div id="historyList" class="history-list"></div>
+
+          <p class="storage-disclaimer">
+            Saved history is private to this browser profile.
+            Clearing browser storage removes it. New predictions
+            are based on the historical model, not live form.
+          </p>
+
+        </section>
+
+      </div>
+
+    </div>
+  </section>
 
 
-        <!-- Instructions -->
+  <!-- HOW IT WORKS -->
+  <section class="workflow-section shell" id="about">
 
-        <p class="comparison-hint">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">UNDER THE HOOD</span>
+        <h2>How MatchPulse Works</h2>
+      </div>
+    </div>
 
-            Select a Home Team and Away Team in the
-            Match Predictor above, then click
-            <strong>Compare Selected Teams</strong>.
+    <div class="workflow-grid">
 
+      <article class="workflow-card">
+        <span class="step-number">01</span>
+        <h3>Choose Clubs</h3>
+        <p>
+          Search the historical dataset of 146 teams,
+          or select your saved favorites.
         </p>
+      </article>
 
-
-        <!-- Comparison Status -->
-
-        <p
-            id="comparisonStatus"
-            class="comparison-status"
-            role="status"
-            aria-live="polite">
+      <article class="workflow-card">
+        <span class="step-number">02</span>
+        <h3>Analyze History</h3>
+        <p>
+          The Python backend generates 32 historical features
+          for the two chosen clubs.
         </p>
-
-
-        <!-- ===================================
-             8. HISTORICAL COMPARISON RESULTS
-        ==================================== -->
-
-        <div id="comparisonResults" hidden>
-
-
-            <!-- Home and Away Summary Cards -->
-
-            <div
-                id="comparisonCards"
-                class="comparison-cards">
-            </div>
-
-
-            <!-- Interactive Chart Panel -->
-
-            <div class="comparison-chart-panel">
-
-                <div class="comparison-chart-heading">
-
-                    <div>
-
-                        <span class="eyebrow">
-                            PERFORMANCE ANALYSIS
-                        </span>
-
-                        <h3>
-                            Compare Statistics
-                        </h3>
-
-                    </div>
-
-
-                    <!-- Metric Selector -->
-
-                    <div class="metric-control">
-
-                        <label for="comparisonMetric">
-                            Choose a Metric
-                        </label>
-
-                        <select id="comparisonMetric">
-                            <!-- Generated by charts.js -->
-                        </select>
-
-                    </div>
-
-                </div>
-
-
-                <!-- Chart Generated by JavaScript -->
-
-                <div
-                    id="metricChart"
-                    class="comparison-chart">
-                </div>
-
-
-                <!-- Historical Data Disclaimer -->
-
-                <p
-                    id="comparisonDisclaimer"
-                    class="comparison-disclaimer">
-                </p>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- ===================================
-         9. HOW MATCHPULSE WORKS
-    ==================================== -->
-
-    <section class="workflow-section shell" id="about">
-
-        <div class="section-heading">
-
-            <div>
-
-                <span class="eyebrow">
-                    UNDER THE HOOD
-                </span>
-
-                <h2>How MatchPulse Works</h2>
-
-            </div>
-
-        </div>
-
-
-        <div class="workflow-grid">
-
-            <!-- Step One -->
-
-            <div class="workflow-card">
-
-                <span class="step-number">
-                    01
-                </span>
-
-                <h3>Choose Clubs</h3>
-
-                <p>
-
-                    Select two clubs from the historical
-                    football database containing 146 teams
-                    from Europe's major leagues.
-
-                </p>
-
-            </div>
-
-
-            <!-- Step Two -->
-
-            <div class="workflow-card">
-
-                <span class="step-number">
-                    02
-                </span>
-
-                <h3>Analyze History</h3>
-
-                <p>
-
-                    The Python backend automatically
-                    generates 32 historical features
-                    describing the previous performances
-                    of both teams.
-
-                </p>
-
-            </div>
-
-
-            <!-- Step Three -->
-
-            <div class="workflow-card">
-
-                <span class="step-number">
-                    03
-                </span>
-
-                <h3>Predict Outcome</h3>
-
-                <p>
-
-                    Our trained Logistic Regression
-                    model processes the historical features
-                    and estimates Home Win, Draw,
-                    or Away Win.
-
-                </p>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- ===================================
-         10. FOOTER
-    ==================================== -->
-
-    <footer class="footer">
-
-        <div class="shell footer-inner">
-
-            <strong>
-                ⚽ MatchPulse
-            </strong>
-
-            <span>
-                Football Match Predictor
-                · Historical ML Project
-            </span>
-
-            <span>
-                Built with HTML, CSS, JavaScript,
-                Python & Flask
-            </span>
-
-        </div>
-
-    </footer>
-
-
-    <!-- ===================================
-         11. MAIN JAVASCRIPT MODULE
-    ==================================== -->
-
-    <script
-        type="module"
-        src="/static/js/main.js">
-    </script>
+      </article>
+
+      <article class="workflow-card">
+        <span class="step-number">03</span>
+        <h3>Predict & Save</h3>
+        <p>
+          View the model's result and keep a searchable
+          local history of predictions.
+        </p>
+      </article>
+
+    </div>
+
+  </section>
+
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <strong>⚽ MatchPulse</strong>
+      <span>Football Match Predictor · Historical research</span>
+      <span>HTML · CSS · JavaScript · Python · Flask</span>
+    </div>
+  </footer>
+
+  <!-- NOTIFICATION -->
+  <div class="toast" id="toast"
+       role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/static/js/main.js"></script>
 
 </body>
-
 </html>

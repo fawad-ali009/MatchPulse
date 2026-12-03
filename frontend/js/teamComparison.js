@@ -1,319 +1,406 @@
 
-import { fetchTeamComparison } from "./api.js";
+// ========================================
+// MATCHPULSE - TEAM COMPARISON
+// ========================================
 
 import {
-    METRICS,
-    formatMetric,
-    renderComparisonChart
+  fetchTeamComparison
+} from "./api.js";
+
+import {
+  METRICS,
+  formatMetric,
+  renderComparisonChart
 } from "./charts.js";
 
 
-// ========================================
-// INITIALIZE TEAM COMPARISON
-// ========================================
-
 export function initTeamComparison() {
 
-    const homeSelect = document.querySelector("#homeTeam");
-    const awaySelect = document.querySelector("#awayTeam");
+  const homeSelect = document.querySelector(
+    "#homeTeam"
+  );
 
-    const compareButton = document.querySelector("#compareButton");
+  const awaySelect = document.querySelector(
+    "#awayTeam"
+  );
 
-    const comparisonStatus = document.querySelector(
-        "#comparisonStatus"
+  const compareButton = document.querySelector(
+    "#compareButton"
+  );
+
+  const status = document.querySelector(
+    "#comparisonStatus"
+  );
+
+  const results = document.querySelector(
+    "#comparisonResults"
+  );
+
+  const cards = document.querySelector(
+    "#comparisonCards"
+  );
+
+  const metricSelect = document.querySelector(
+    "#comparisonMetric"
+  );
+
+  const metricChart = document.querySelector(
+    "#metricChart"
+  );
+
+  const disclaimer = document.querySelector(
+    "#comparisonDisclaimer"
+  );
+
+
+  // Verify HTML elements
+  if (
+    [
+      homeSelect,
+      awaySelect,
+      compareButton,
+      status,
+      results,
+      cards,
+      metricSelect,
+      metricChart,
+      disclaimer
+    ].some(element => !element)
+  ) {
+
+    console.error(
+      "Team comparison HTML elements are missing."
     );
 
-    const comparisonResults = document.querySelector(
-        "#comparisonResults"
+    return;
+  }
+
+
+  let currentComparison = null;
+  let activeRequest = null;
+
+
+  // =====================================
+  // POPULATE METRIC SELECTOR
+  // =====================================
+
+  METRICS.forEach(metric => {
+
+    metricSelect.add(
+      new Option(
+        metric.label,
+        metric.key
+      )
     );
 
-    const comparisonCards = document.querySelector(
-        "#comparisonCards"
+  });
+
+
+  // =====================================
+  // ENABLE COMPARE BUTTON
+  // =====================================
+
+  const updateButton = () => {
+
+    compareButton.disabled =
+      !homeSelect.value ||
+      !awaySelect.value ||
+      homeSelect.value === awaySelect.value;
+
+  };
+
+
+  // =====================================
+  // CLEAR OLD COMPARISON
+  // =====================================
+
+  const resetComparison = () => {
+
+    if (activeRequest) {
+      activeRequest.abort();
+    }
+
+    activeRequest = null;
+    currentComparison = null;
+
+    results.hidden = true;
+
+    status.textContent = "";
+    status.classList.remove("error");
+
+    compareButton.textContent =
+      "Compare Selected Teams ↗";
+
+    updateButton();
+  };
+
+
+  homeSelect.addEventListener(
+    "change",
+    resetComparison
+  );
+
+  awaySelect.addEventListener(
+    "change",
+    resetComparison
+  );
+
+
+  // =====================================
+  // BUILD SUMMARY CARD
+  // =====================================
+
+  const createTeamCard = (team, label) => {
+
+    const card = document.createElement("article");
+
+    card.className = "comparison-team-card";
+
+
+    const tag = document.createElement("span");
+
+    tag.className = "comparison-team-tag";
+    tag.textContent = label;
+
+
+    const heading = document.createElement("h3");
+    heading.textContent = team.name;
+
+
+    const matches = document.createElement("p");
+
+    matches.textContent =
+      `${team.matches_played} historical matches analyzed`;
+
+
+    const quick = document.createElement("div");
+
+    quick.className = "comparison-quick-stats";
+
+
+    const summary = [
+
+      [
+        "Avg Goals",
+        formatMetric(
+          team.metrics.avg_goals,
+          "number"
+        )
+      ],
+
+      [
+        "Avg xG",
+        formatMetric(
+          team.metrics.avg_xgoals,
+          "number"
+        )
+      ],
+
+      [
+        "Recent Form",
+        formatMetric(
+          team.metrics.form_points_5,
+          "points"
+        )
+      ]
+
+    ];
+
+
+    summary.forEach(
+      ([description, value]) => {
+
+        const entry = document.createElement("div");
+
+        entry.className = "comparison-quick-stat";
+
+
+        const number = document.createElement("strong");
+        number.textContent = value;
+
+
+        const title = document.createElement("span");
+        title.textContent = description;
+
+
+        entry.append(
+          number,
+          title
+        );
+
+        quick.appendChild(entry);
+
+      }
     );
 
-    const metricSelect = document.querySelector(
-        "#comparisonMetric"
+
+    card.append(
+      tag,
+      heading,
+      matches,
+      quick
     );
 
-    const metricChart = document.querySelector(
-        "#metricChart"
-    );
 
-    const disclaimer = document.querySelector(
-        "#comparisonDisclaimer"
-    );
+    return card;
+  };
 
-    if (
-        !homeSelect || !awaySelect || !compareButton ||
-        !comparisonStatus || !comparisonResults ||
-        !comparisonCards || !metricSelect || !metricChart
-    ) {
-        console.error("Team comparison HTML elements are missing.");
+
+  // =====================================
+  // UPDATE CHART WHEN METRIC CHANGES
+  // =====================================
+
+  metricSelect.addEventListener(
+    "change",
+    () => {
+
+      if (!currentComparison) {
         return;
-    }
+      }
 
-    let lastComparison = null;
-    let activeRequest = null;
-
-
-    // =====================================
-    // POPULATE AVAILABLE METRICS
-    // =====================================
-
-    METRICS.forEach(metric => {
-
-        const option = new Option(
-            metric.label,
-            metric.key
-        );
-
-        metricSelect.add(option);
-
-    });
-
-
-    // =====================================
-    // ENABLE/DISABLE COMPARE BUTTON
-    // =====================================
-
-    function updateButton() {
-
-        compareButton.disabled = (
-            !homeSelect.value ||
-            !awaySelect.value ||
-            homeSelect.value === awaySelect.value
-        );
+      renderComparisonChart(
+        metricChart,
+        currentComparison.home,
+        currentComparison.away,
+        metricSelect.value
+      );
 
     }
+  );
 
 
-    // =====================================
-    // CLEAR OLD RESULTS
-    // =====================================
+  // =====================================
+  // COMPARE TEAMS
+  // =====================================
 
-    function resetComparison() {
+  compareButton.addEventListener(
+    "click",
+    async () => {
 
-        if (activeRequest) {
-            activeRequest.abort();
-            activeRequest = null;
+      if (
+        !homeSelect.value ||
+        !awaySelect.value ||
+        homeSelect.value === awaySelect.value
+      ) {
+
+        status.textContent =
+          "Please select two different teams.";
+
+        status.classList.add("error");
+
+        return;
+      }
+
+
+      const controller = new AbortController();
+
+      activeRequest = controller;
+
+      results.hidden = true;
+
+      status.classList.remove("error");
+
+      status.textContent =
+        "Analyzing historical team performance...";
+
+      compareButton.disabled = true;
+
+      compareButton.textContent =
+        "Loading Statistics...";
+
+
+      try {
+
+        const data = await fetchTeamComparison(
+          Number(homeSelect.value),
+          Number(awaySelect.value),
+          controller.signal
+        );
+
+
+        // Ignore outdated API responses
+        if (activeRequest !== controller) {
+          return;
         }
 
-        lastComparison = null;
 
-        comparisonResults.hidden = true;
-        comparisonStatus.textContent = "";
-        comparisonStatus.classList.remove("error");
+        currentComparison = data;
 
-        compareButton.textContent = "Compare Selected Teams ↗";
+        cards.replaceChildren(
 
-        updateButton();
+          createTeamCard(
+            data.home,
+            "HOME TEAM"
+          ),
 
-    }
+          createTeamCard(
+            data.away,
+            "AWAY TEAM"
+          )
 
-
-    homeSelect.addEventListener("change", resetComparison);
-    awaySelect.addEventListener("change", resetComparison);
-
-
-    // =====================================
-    // CREATE TEAM SUMMARY CARD
-    // =====================================
-
-    function createTeamCard(team, label) {
-
-        const card = document.createElement("article");
-        card.className = "comparison-team-card";
-
-        const tag = document.createElement("span");
-        tag.className = "comparison-team-tag";
-        tag.textContent = label;
-
-        const heading = document.createElement("h3");
-        heading.textContent = team.name;
-
-        const matches = document.createElement("p");
-        matches.textContent =
-            `${team.matches_played} historical matches analyzed`;
-
-        const statistics = document.createElement("div");
-        statistics.className = "comparison-quick-stats";
-
-        const summary = [
-            {
-                label: "Avg Goals",
-                value: formatMetric(
-                    team.metrics.avg_goals,
-                    "number"
-                )
-            },
-            {
-                label: "Avg xG",
-                value: formatMetric(
-                    team.metrics.avg_xgoals,
-                    "number"
-                )
-            },
-            {
-                label: "Recent Form",
-                value: formatMetric(
-                    team.metrics.form_points_5,
-                    "points"
-                )
-            }
-        ];
-
-        summary.forEach(item => {
-
-            const stat = document.createElement("div");
-            stat.className = "comparison-quick-stat";
-
-            const value = document.createElement("strong");
-            value.textContent = item.value;
-
-            const description = document.createElement("span");
-            description.textContent = item.label;
-
-            stat.append(value, description);
-            statistics.appendChild(stat);
-
-        });
-
-        card.append(tag, heading, matches, statistics);
-
-        return card;
-    }
-
-
-    // =====================================
-    // DISPLAY COMPARISON
-    // =====================================
-
-    function displayComparison(data) {
-
-        const { home, away } = data;
-
-        comparisonCards.replaceChildren();
-
-        comparisonCards.append(
-            createTeamCard(home, "HOME TEAM"),
-            createTeamCard(away, "AWAY TEAM")
         );
+
 
         metricSelect.value = "avg_goals";
 
+
         renderComparisonChart(
-            metricChart,
-            home,
-            away,
-            metricSelect.value
+          metricChart,
+          data.home,
+          data.away,
+          metricSelect.value
         );
+
 
         disclaimer.textContent =
-            `Historical data available until ${data.historical_data_until}. ` +
-            "This is a historical performance comparison, " +
-            "not a live-season comparison or a match prediction.";
-
-        comparisonResults.hidden = false;
-
-    }
+          `Historical data available until ${data.historical_data_until}. ` +
+          "This is a historical performance comparison, " +
+          "not a live-season comparison or head-to-head record.";
 
 
-    // =====================================
-    // CHANGE THE DISPLAYED CHART
-    // =====================================
+        results.hidden = false;
 
-    metricSelect.addEventListener("change", () => {
-
-        if (!lastComparison) {
-            return;
-        }
-
-        renderComparisonChart(
-            metricChart,
-            lastComparison.home,
-            lastComparison.away,
-            metricSelect.value
-        );
-
-    });
+        status.textContent =
+          "Historical team comparison generated successfully.";
 
 
-    // =====================================
-    // REQUEST TEAM COMPARISON
-    // =====================================
-
-    async function compareTeams() {
+      } catch (error) {
 
         if (
-            !homeSelect.value ||
-            !awaySelect.value ||
-            homeSelect.value === awaySelect.value
+          error.name !== "AbortError" &&
+          activeRequest === controller
         ) {
-            comparisonStatus.textContent =
-                "Please select two different teams.";
 
-            comparisonStatus.classList.add("error");
-            return;
-        }
+          status.textContent = error.message;
 
-        const controller = new AbortController();
-        activeRequest = controller;
+          status.classList.add("error");
 
-        const homeId = Number(homeSelect.value);
-        const awayId = Number(awaySelect.value);
-
-        comparisonResults.hidden = true;
-        comparisonStatus.classList.remove("error");
-
-        compareButton.disabled = true;
-        compareButton.textContent = "Loading Statistics...";
-
-        comparisonStatus.textContent =
-            "Analyzing historical team performance...";
-
-        try {
-
-            const data = await fetchTeamComparison(
-                homeId,
-                awayId,
-                controller.signal
-            );
-
-            lastComparison = data;
-
-            displayComparison(data);
-
-            comparisonStatus.textContent =
-                "Historical team comparison generated successfully.";
-
-        } catch (error) {
-
-            if (error.name !== "AbortError") {
-                comparisonStatus.textContent = error.message;
-                comparisonStatus.classList.add("error");
-                console.error("Comparison error:", error);
-            }
-
-        } finally {
-
-            if (activeRequest === controller) {
-
-                activeRequest = null;
-
-                compareButton.textContent =
-                    "Compare Selected Teams ↗";
-
-                updateButton();
-
-            }
+          console.error(
+            "Comparison error:",
+            error
+          );
 
         }
+
+      } finally {
+
+        if (activeRequest === controller) {
+
+          activeRequest = null;
+
+          compareButton.textContent =
+            "Compare Selected Teams ↗";
+
+          updateButton();
+
+        }
+
+      }
 
     }
+  );
 
 
-    compareButton.addEventListener("click", compareTeams);
-
-    updateButton();
+  updateButton();
 
 }
