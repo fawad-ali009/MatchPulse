@@ -757,3 +757,130 @@ a {
         scroll-behavior: auto !important;
     }
 }
+
+
+
+/* =====================================
+   SPRINT 02 - PREDICTION RESULTS
+===================================== */
+
+[hidden] {
+    display: none !important;
+}
+
+.team-selection select:enabled {
+    cursor: pointer;
+    background: #172777;
+    border-color: #6585ea;
+}
+
+.team-selection select:focus {
+    outline: 2px solid #28dfff;
+    outline-offset: 2px;
+}
+
+.predict-button:not(:disabled):hover {
+    background: #78ecff;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px #00bfff30;
+}
+
+.prediction-status {
+    min-height: 22px;
+    margin-top: 17px;
+    text-align: center;
+    color: #bad1ff;
+    font-size: 13px;
+}
+
+.prediction-status.error {
+    color: #ff9baa;
+}
+
+.prediction-result {
+    margin-top: 26px;
+    padding: 26px;
+    border: 1px solid #3857bd;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #141e72, #0b1545);
+    animation: resultAppear .4s ease;
+}
+
+.prediction-result h3 {
+    margin: 12px 0 22px;
+    font-size: clamp(20px, 3vw, 28px);
+}
+
+.winner-panel {
+    background: linear-gradient(135deg, #0642bf, #112a91);
+    border: 1px solid #4789ed;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 27px;
+    text-align: center;
+}
+
+.winner-panel span {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: #b7d6ff;
+}
+
+.winner-panel strong {
+    display: block;
+    margin-top: 11px;
+    font-size: clamp(23px, 3vw, 32px);
+    color: #61ecff;
+}
+
+.prob-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 19px 0 9px;
+    font-size: 14px;
+}
+
+.prob-track {
+    height: 12px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #2b397f;
+}
+
+.prob-fill {
+    width: 0;
+    height: 100%;
+    border-radius: 20px;
+    transition: width .8s ease;
+}
+
+.home-bar {
+    background: #29dfff;
+}
+
+.draw-bar {
+    background: #fbbf24;
+}
+
+.away-bar {
+    background: #a58bff;
+}
+
+.prediction-disclaimer {
+    margin-top: 25px;
+    color: #aebce5;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+@keyframes resultAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

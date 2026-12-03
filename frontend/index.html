@@ -185,72 +185,128 @@
     <!-- MAIN PREDICTOR AREA -->
     <main class="shell main-grid" id="predictor">
 
-        <section class="predictor-card">
+       
+<section class="predictor-card">
 
-            <div class="panel-heading">
+    <div class="panel-heading">
 
-                <div>
-                    <span class="eyebrow">MATCH INTELLIGENCE</span>
-                    <h2>Match Predictor</h2>
-                    <p>
-                        Select two teams and analyze the matchup.
-                    </p>
-                </div>
+        <div>
+            <span class="eyebrow">MATCH INTELLIGENCE</span>
+            <h2>Match Predictor</h2>
+            <p>
+                Choose two clubs and generate a
+                Machine Learning prediction.
+            </p>
+        </div>
 
-                <span class="development-tag">
-                    MODEL INTEGRATION NEXT
-                </span>
+        <span class="development-tag">ML POWERED</span>
 
+    </div>
+
+    <div class="matchup">
+
+        <div class="team-selection">
+
+            <span class="team-label">HOME TEAM</span>
+
+            <div class="team-placeholder" id="homeBadge">H</div>
+
+            <label for="homeTeam">Select Home Team</label>
+
+            <select id="homeTeam" disabled>
+                <option value="">Loading teams...</option>
+            </select>
+
+        </div>
+
+        <div class="versus">
+            <span>VS</span>
+        </div>
+
+        <div class="team-selection">
+
+            <span class="team-label">AWAY TEAM</span>
+
+            <div class="team-placeholder" id="awayBadge">A</div>
+
+            <label for="awayTeam">Select Away Team</label>
+
+            <select id="awayTeam" disabled>
+                <option value="">Loading teams...</option>
+            </select>
+
+        </div>
+
+    </div>
+
+    <button
+        type="button"
+        id="predictButton"
+        class="predict-button"
+        disabled>
+        Predict Match
+        <span>↗</span>
+    </button>
+
+    <p id="predictionStatus"
+       class="prediction-status"
+       role="status"
+       aria-live="polite"></p>
+
+    <!-- REAL MODEL RESULTS -->
+    <div id="predictionResult"
+         class="prediction-result"
+         hidden>
+
+        <span class="eyebrow">PREDICTION RESULT</span>
+
+        <h3 id="resultMatchup">Home vs Away</h3>
+
+        <div class="winner-panel">
+            <span>MOST LIKELY OUTCOME</span>
+            <strong id="predictedOutcome">--</strong>
+        </div>
+
+        <div class="prediction-probabilities">
+
+            <div class="prob-row">
+                <span>Home Win</span>
+                <strong id="homePercent">0%</strong>
+            </div>
+            <div class="prob-track">
+                <div id="homeBar" class="prob-fill home-bar"></div>
             </div>
 
-            <div class="matchup">
-
-                <div class="team-selection">
-
-                    <span class="team-label">HOME TEAM</span>
-
-                    <div class="team-placeholder">H</div>
-
-                    <label for="homeTeam">Select Home Team</label>
-
-                    <select id="homeTeam" disabled>
-                        <option>Connect team database first</option>
-                    </select>
-
-                </div>
-
-                <div class="versus">
-                    <span>VS</span>
-                </div>
-
-                <div class="team-selection">
-
-                    <span class="team-label">AWAY TEAM</span>
-
-                    <div class="team-placeholder">A</div>
-
-                    <label for="awayTeam">Select Away Team</label>
-
-                    <select id="awayTeam" disabled>
-                        <option>Connect team database first</option>
-                    </select>
-
-                </div>
-
+            <div class="prob-row">
+                <span>Draw</span>
+                <strong id="drawPercent">0%</strong>
+            </div>
+            <div class="prob-track">
+                <div id="drawBar" class="prob-fill draw-bar"></div>
             </div>
 
-            <button class="predict-button" disabled>
-                Predict Match
-                <span>↗</span>
-            </button>
-
-            <div class="predictor-notice">
-                <span>ⓘ</span>
-                Team selection and predictions will activate
-                when we connect your trained ML model in Sprint 02.
+            <div class="prob-row">
+                <span>Away Win</span>
+                <strong id="awayPercent">0%</strong>
+            </div>
+            <div class="prob-track">
+                <div id="awayBar" class="prob-fill away-bar"></div>
             </div>
 
-        </section>
+        </div>
+
+        <p class="prediction-disclaimer"
+           id="predictionDisclaimer"></p>
+
+    </div>
+
+    <div class="predictor-notice">
+        <span>ⓘ</span>
+        Predictions use historical team statistics.
+        The model is not calibrated for current-season forecasting.
+    </div>
+
+</section>
 
 
         <!-- RIGHT SIDEBAR -->
