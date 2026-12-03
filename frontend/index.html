@@ -3,43 +3,60 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="MatchPulse — historical football predictions, team comparison and personal match analytics.">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+        content="MatchPulse — historical football predictions, team comparison and personal match analytics.">
   <meta name="theme-color" content="#07134c">
   <title>MatchPulse | Football Intelligence</title>
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
 
-  <!-- HEADER & HERO -->
+  <!-- HEADER AND HERO -->
   <header class="top-section" id="top">
+
     <nav class="navbar shell" aria-label="Main navigation">
+
       <a href="#top" class="brand" aria-label="MatchPulse home">
         <span class="brand-icon" aria-hidden="true">⚽</span>
         <span>Match<span class="accent-text">Pulse</span></span>
       </a>
 
-      <button class="menu-toggle" id="menuToggle"
-              type="button" aria-label="Toggle navigation"
-              aria-expanded="false">☰</button>
+      <button
+        class="menu-toggle"
+        id="menuToggle"
+        type="button"
+        aria-label="Toggle navigation"
+        aria-expanded="false">☰</button>
 
       <div class="nav-links" id="navLinks">
         <a href="#predictor">Predictor</a>
         <a href="#leagues">Leagues</a>
         <a href="#comparison">Compare</a>
         <a href="#clubhouse">My Clubhouse</a>
-        <a href="#insights">Analytics</a>
+        <a href="#analytics">Analytics</a>
       </div>
 
-      <button type="button" class="connection-button"
-              id="healthButton" aria-label="Check backend connection">
-        <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="connection-button"
+        id="healthButton"
+        aria-label="Check backend connection">
+
+        <span class="status-dot" id="statusDot"
+              aria-hidden="true"></span>
+
         <span id="connectionLabel">Check Connection</span>
       </button>
+
     </nav>
 
+
     <section class="hero shell">
+
       <div class="hero-content">
+
         <span class="hero-kicker">
           EUROPEAN FOOTBALL · DATA-DRIVEN INSIGHTS
         </span>
@@ -56,6 +73,7 @@
         </p>
 
         <div class="hero-actions">
+
           <a href="#predictor" class="primary-action">
             Predict a Match
             <span aria-hidden="true">↗</span>
@@ -64,15 +82,19 @@
           <a href="#clubhouse" class="secondary-action">
             My Clubhouse
           </a>
+
         </div>
 
         <span class="hero-footnote">
           Historical research model · Data through 2021 ·
           Not a live forecast
         </span>
+
       </div>
 
+
       <div class="hero-visual" aria-hidden="true">
+
         <div class="orbit orbit-one"></div>
         <div class="orbit orbit-two"></div>
 
@@ -92,28 +114,38 @@
           <strong>146</strong>
           <span>Clubs in dataset</span>
         </div>
+
       </div>
+
     </section>
+
   </header>
 
 
   <!-- EUROPEAN LEAGUES -->
   <section class="league-section" id="leagues">
+
     <div class="shell">
 
       <div class="section-heading">
+
         <div>
           <span class="eyebrow">THE BIG FIVE</span>
           <h2>Explore Europe's leagues</h2>
         </div>
 
         <div class="carousel-controls">
+
           <button type="button" id="leaguePrev"
                   aria-label="Scroll leagues left">‹</button>
+
           <button type="button" id="leagueNext"
                   aria-label="Scroll leagues right">›</button>
+
         </div>
+
       </div>
+
 
       <div class="league-scroll" id="leagueScroll"
            aria-label="European league selection">
@@ -155,30 +187,38 @@
 
       </div>
 
+
       <div class="selected-league">
-        <span class="mini-indicator" aria-hidden="true"></span>
+
+        <span class="mini-indicator"
+              aria-hidden="true"></span>
 
         <span>
           Exploring:
-          <strong id="selectedLeagueName">Premier League</strong>
+          <strong id="selectedLeagueName">
+            Premier League
+          </strong>
         </span>
 
         <span id="selectedLeagueDescription">
           English top-flight football
         </span>
+
       </div>
 
     </div>
+
   </section>
 
 
-  <!-- PREDICTOR AND MODEL INSIGHTS -->
+  <!-- MATCH PREDICTOR AND MODEL INSIGHTS -->
   <main class="shell main-grid" id="predictor">
 
     <section class="predictor-card"
              aria-labelledby="predictorHeading">
 
       <div class="panel-heading">
+
         <div>
           <span class="eyebrow">MATCH INTELLIGENCE</span>
           <h2 id="predictorHeading">Match Predictor</h2>
@@ -189,12 +229,15 @@
         </div>
 
         <span class="development-tag">ML POWERED</span>
+
       </div>
+
 
       <div class="matchup">
 
         <!-- HOME TEAM -->
         <div class="team-selection">
+
           <span class="team-label">HOME TEAM</span>
 
           <div class="team-placeholder" id="homeBadge">H</div>
@@ -202,6 +245,7 @@
           <label for="homeSearch">Find home club</label>
 
           <div class="team-search">
+
             <input
               id="homeSearch"
               type="search"
@@ -211,44 +255,49 @@
               aria-controls="homeSuggestions"
               autocomplete="off"
               placeholder="Loading clubs..."
-              disabled
-            >
+              disabled>
 
-            <span class="search-icon" aria-hidden="true">⌕</span>
+            <span class="search-icon"
+                  aria-hidden="true">⌕</span>
 
-            <div class="suggestions"
-                 id="homeSuggestions"
-                 role="listbox"
-                 aria-label="Home team suggestions"
-                 hidden>
+            <div
+              class="suggestions"
+              id="homeSuggestions"
+              role="listbox"
+              aria-label="Home team suggestions"
+              hidden>
             </div>
+
           </div>
 
-          <!-- Hidden original team selector, kept for API integration -->
-          <select id="homeTeam"
-                  class="native-team-select"
-                  aria-label="Selected home team"
-                  tabindex="-1"
-                  disabled>
+          <!-- Hidden selector retained for existing JS -->
+          <select
+            id="homeTeam"
+            class="native-team-select"
+            aria-label="Selected home team"
+            tabindex="-1"
+            disabled>
             <option value="">Loading teams...</option>
           </select>
 
-          <button type="button"
-                  id="favoriteHomeButton"
-                  class="favorite-toggle"
-                  aria-label="Save home team to favorites"
-                  disabled>
+          <button
+            type="button"
+            id="favoriteHomeButton"
+            class="favorite-toggle"
+            aria-label="Save home team to favorites"
+            disabled>
             ☆ Add to favorites
           </button>
+
         </div>
 
 
-        <!-- VS -->
         <div class="versus" aria-hidden="true">VS</div>
 
 
         <!-- AWAY TEAM -->
         <div class="team-selection">
+
           <span class="team-label">AWAY TEAM</span>
 
           <div class="team-placeholder" id="awayBadge">A</div>
@@ -256,6 +305,7 @@
           <label for="awaySearch">Find away club</label>
 
           <div class="team-search">
+
             <input
               id="awaySearch"
               type="search"
@@ -265,56 +315,66 @@
               aria-controls="awaySuggestions"
               autocomplete="off"
               placeholder="Loading clubs..."
-              disabled
-            >
+              disabled>
 
-            <span class="search-icon" aria-hidden="true">⌕</span>
+            <span class="search-icon"
+                  aria-hidden="true">⌕</span>
 
-            <div class="suggestions"
-                 id="awaySuggestions"
-                 role="listbox"
-                 aria-label="Away team suggestions"
-                 hidden>
+            <div
+              class="suggestions"
+              id="awaySuggestions"
+              role="listbox"
+              aria-label="Away team suggestions"
+              hidden>
             </div>
+
           </div>
 
-          <select id="awayTeam"
-                  class="native-team-select"
-                  aria-label="Selected away team"
-                  tabindex="-1"
-                  disabled>
+          <select
+            id="awayTeam"
+            class="native-team-select"
+            aria-label="Selected away team"
+            tabindex="-1"
+            disabled>
             <option value="">Loading teams...</option>
           </select>
 
-          <button type="button"
-                  id="favoriteAwayButton"
-                  class="favorite-toggle"
-                  aria-label="Save away team to favorites"
-                  disabled>
+          <button
+            type="button"
+            id="favoriteAwayButton"
+            class="favorite-toggle"
+            aria-label="Save away team to favorites"
+            disabled>
             ☆ Add to favorites
           </button>
+
         </div>
 
       </div>
 
-      <button type="button"
-              id="predictButton"
-              class="predict-button"
-              disabled>
+
+      <button
+        type="button"
+        id="predictButton"
+        class="predict-button"
+        disabled>
         Predict Match
         <span aria-hidden="true">↗</span>
       </button>
 
-      <p id="predictionStatus"
-         class="prediction-status"
-         role="status"
-         aria-live="polite"></p>
+      <p
+        id="predictionStatus"
+        class="prediction-status"
+        role="status"
+        aria-live="polite">
+      </p>
 
 
-      <!-- PREDICTION RESULTS -->
-      <div id="predictionResult"
-           class="prediction-result"
-           hidden>
+      <!-- ML PREDICTION RESULT -->
+      <div
+        id="predictionResult"
+        class="prediction-result"
+        hidden>
 
         <span class="eyebrow">PREDICTION RESULT</span>
 
@@ -331,43 +391,53 @@
             <span>Home Win</span>
             <strong id="homePercent">0%</strong>
           </div>
+
           <div class="prob-track">
-            <div id="homeBar" class="prob-fill home-bar"></div>
+            <div id="homeBar"
+                 class="prob-fill home-bar"></div>
           </div>
 
           <div class="prob-row">
             <span>Draw</span>
             <strong id="drawPercent">0%</strong>
           </div>
+
           <div class="prob-track">
-            <div id="drawBar" class="prob-fill draw-bar"></div>
+            <div id="drawBar"
+                 class="prob-fill draw-bar"></div>
           </div>
 
           <div class="prob-row">
             <span>Away Win</span>
             <strong id="awayPercent">0%</strong>
           </div>
+
           <div class="prob-track">
-            <div id="awayBar" class="prob-fill away-bar"></div>
+            <div id="awayBar"
+                 class="prob-fill away-bar"></div>
           </div>
 
         </div>
 
-        <p class="prediction-disclaimer"
-           id="predictionDisclaimer"></p>
+        <p
+          class="prediction-disclaimer"
+          id="predictionDisclaimer">
+        </p>
+
       </div>
+
 
       <div class="predictor-notice">
         <span aria-hidden="true">ⓘ</span>
         Model outputs are estimates from historical data.
-        Probabilities are not calibrated and results are not
-        guaranteed.
+        Probabilities are not calibrated and results are
+        not guaranteed.
       </div>
 
     </section>
 
 
-    <!-- MODEL ANALYTICS SIDEBAR -->
+    <!-- MODEL PERFORMANCE SIDEBAR -->
     <aside class="insights-card" id="insights">
 
       <div class="sidebar-heading">
@@ -424,6 +494,7 @@
   <section class="comparison-section shell" id="comparison">
 
     <div class="section-heading">
+
       <div>
         <span class="eyebrow">HISTORICAL PERFORMANCE</span>
         <h2>Team Comparison</h2>
@@ -433,46 +504,62 @@
         </p>
       </div>
 
-      <button type="button"
-              id="compareButton"
-              class="compare-button"
-              disabled>
+      <button
+        type="button"
+        id="compareButton"
+        class="compare-button"
+        disabled>
         Compare Selected Teams ↗
       </button>
+
     </div>
 
     <p class="comparison-hint">
-      Choose both clubs in the Match Predictor above, then select
-      <strong>Compare Selected Teams</strong>.
+      Choose both clubs in the Match Predictor above,
+      then select <strong>Compare Selected Teams</strong>.
     </p>
 
-    <p id="comparisonStatus"
-       class="comparison-status"
-       role="status"
-       aria-live="polite"></p>
+    <p
+      id="comparisonStatus"
+      class="comparison-status"
+      role="status"
+      aria-live="polite">
+    </p>
 
     <div id="comparisonResults" hidden>
 
-      <div id="comparisonCards" class="comparison-cards"></div>
+      <div
+        id="comparisonCards"
+        class="comparison-cards">
+      </div>
 
       <div class="comparison-chart-panel">
 
         <div class="comparison-chart-heading">
+
           <div>
             <span class="eyebrow">PERFORMANCE ANALYSIS</span>
             <h3>Compare Statistics</h3>
           </div>
 
           <div class="metric-control">
-            <label for="comparisonMetric">Choose a metric</label>
+            <label for="comparisonMetric">
+              Choose a metric
+            </label>
             <select id="comparisonMetric"></select>
           </div>
+
         </div>
 
-        <div id="metricChart" class="comparison-chart"></div>
+        <div
+          id="metricChart"
+          class="comparison-chart">
+        </div>
 
-        <p id="comparisonDisclaimer"
-           class="comparison-disclaimer"></p>
+        <p
+          id="comparisonDisclaimer"
+          class="comparison-disclaimer">
+        </p>
 
       </div>
 
@@ -481,11 +568,13 @@
   </section>
 
 
-  <!-- SPRINT 04: MY CLUBHOUSE -->
+  <!-- MY CLUBHOUSE -->
   <section class="clubhouse-section" id="clubhouse">
+
     <div class="shell">
 
       <div class="section-heading clubhouse-heading">
+
         <div>
           <span class="eyebrow">YOUR PERSONAL WORKSPACE</span>
           <h2>My Clubhouse</h2>
@@ -496,16 +585,18 @@
         </div>
 
         <span class="local-label">◉ SAVED LOCALLY</span>
+
       </div>
 
 
       <div class="clubhouse-grid">
 
-        <!-- FAVORITE CLUBS -->
+        <!-- FAVORITES -->
         <section class="saved-panel"
                  aria-labelledby="favoritesHeading">
 
           <div class="saved-panel-header">
+
             <div>
               <span class="eyebrow">QUICK ACCESS</span>
               <h3 id="favoritesHeading">Favorite Clubs</h3>
@@ -514,6 +605,7 @@
             <span class="pill-count" id="favoriteCount">
               0 saved
             </span>
+
           </div>
 
           <p class="panel-description">
@@ -521,7 +613,10 @@
             Reuse a favorite as Home or Away.
           </p>
 
-          <div id="favoritesList" class="favorites-list"></div>
+          <div
+            id="favoritesList"
+            class="favorites-list">
+          </div>
 
         </section>
 
@@ -531,6 +626,7 @@
                  aria-labelledby="historyHeading">
 
           <div class="saved-panel-header">
+
             <div>
               <span class="eyebrow">YOUR PREDICTIONS</span>
               <h3 id="historyHeading">Match History</h3>
@@ -539,6 +635,7 @@
             <span class="pill-count" id="historyCount">
               0 saved
             </span>
+
           </div>
 
           <div class="history-stats">
@@ -566,31 +663,38 @@
               Search past predictions
             </label>
 
-            <input id="historySearch"
-                   type="search"
-                   placeholder="Search clubs or results..."
-                   autocomplete="off">
+            <input
+              id="historySearch"
+              type="search"
+              placeholder="Search clubs or results..."
+              autocomplete="off">
 
-            <button id="exportHistory"
-                    type="button"
-                    class="tool-button">
+            <button
+              id="exportHistory"
+              type="button"
+              class="tool-button">
               ↓ Export CSV
             </button>
 
-            <button id="clearHistory"
-                    type="button"
-                    class="tool-button danger-button">
+            <button
+              id="clearHistory"
+              type="button"
+              class="tool-button danger-button">
               Clear all
             </button>
 
           </div>
 
-          <div id="historyList" class="history-list"></div>
+          <div
+            id="historyList"
+            class="history-list">
+          </div>
 
           <p class="storage-disclaimer">
             Saved history is private to this browser profile.
-            Clearing browser storage removes it. New predictions
-            are based on the historical model, not live form.
+            Clearing browser storage removes it.
+            New predictions are based on the historical model,
+            not live form.
           </p>
 
         </section>
@@ -598,10 +702,383 @@
       </div>
 
     </div>
+
   </section>
 
 
-  <!-- HOW IT WORKS -->
+  <!-- SPRINT 05: MODEL EVALUATION DASHBOARD -->
+  <section
+    class="analytics-section"
+    id="analytics"
+    aria-labelledby="analyticsHeading">
+
+    <div class="shell">
+
+      <div class="section-heading analytics-heading">
+
+        <div>
+          <span class="eyebrow">SAVED EXPERIMENT RESULTS</span>
+
+          <h2 id="analyticsHeading">
+            Football Intelligence Lab
+          </h2>
+
+          <p class="comparison-subtitle">
+            Explore how your trained classifier performed
+            on historical test matches and a small
+            2021/22 external evaluation sample.
+          </p>
+        </div>
+
+        <button
+          class="analytics-reset"
+          id="resetAnalytics"
+          type="button">
+          ↺ Reset dashboard
+        </button>
+
+      </div>
+
+
+      <!-- EVALUATION KPI CARDS -->
+      <div class="analytics-kpis">
+
+        <article class="analytics-kpi">
+          <span>HISTORICAL TEST ACCURACY</span>
+          <strong id="analyticsTestAccuracy">50.75%</strong>
+          <small>Held-out test set</small>
+        </article>
+
+        <article class="analytics-kpi">
+          <span>MACRO F1-SCORE</span>
+          <strong>0.4803</strong>
+          <small>Average across three outcomes</small>
+        </article>
+
+        <article class="analytics-kpi">
+          <span>CORRECT PREDICTIONS</span>
+          <strong id="analyticsCorrectCount">1,181</strong>
+          <small>
+            Out of
+            <span id="analyticsMatchCount">2,327</span>
+            test games
+          </small>
+        </article>
+
+        <article class="analytics-kpi">
+          <span>2021/22 SAMPLE ACCURACY</span>
+          <strong>52.0%</strong>
+          <small>52 correct out of 100 selected games</small>
+        </article>
+
+      </div>
+
+
+      <div class="analytics-grid">
+
+        <!-- CLASSIFICATION REPORT -->
+        <article class="analytics-panel"
+                 aria-labelledby="classReportHeading">
+
+          <div class="analytics-panel-heading">
+            <div>
+              <span class="eyebrow">CLASSIFICATION REPORT</span>
+              <h3 id="classReportHeading">
+                Precision, Recall &amp; F1
+              </h3>
+            </div>
+          </div>
+
+          <div
+            class="analytics-tabs"
+            id="classTabs"
+            aria-label="Select prediction outcome">
+
+            <button
+              type="button"
+              data-class="ALL"
+              class="active"
+              aria-pressed="true">
+              All classes
+            </button>
+
+            <button type="button"
+                    data-class="W"
+                    aria-pressed="false">
+              Home
+            </button>
+
+            <button type="button"
+                    data-class="D"
+                    aria-pressed="false">
+              Draw
+            </button>
+
+            <button type="button"
+                    data-class="L"
+                    aria-pressed="false">
+              Away
+            </button>
+
+          </div>
+
+          <div
+            id="classificationChart"
+            class="classification-chart">
+          </div>
+
+          <p
+            class="analytics-explanation"
+            id="classificationExplanation">
+          </p>
+
+        </article>
+
+
+        <!-- CONFUSION MATRIX -->
+        <article class="analytics-panel"
+                 aria-labelledby="matrixHeading">
+
+          <div class="analytics-panel-heading">
+
+            <div>
+              <span class="eyebrow">2,327 TEST MATCHES</span>
+              <h3 id="matrixHeading">Confusion Matrix</h3>
+            </div>
+
+            <div class="analytics-control">
+              <label for="confusionMode">Display</label>
+
+              <select id="confusionMode">
+                <option value="count">Match counts</option>
+                <option value="percent">Row percentages</option>
+              </select>
+            </div>
+
+          </div>
+
+          <p class="analytics-small">
+            Rows are actual results; columns are model predictions.
+            Select a cell for details.
+          </p>
+
+          <div class="matrix-scroll">
+            <div
+              class="confusion-grid"
+              id="confusionGrid"
+              aria-label="Historical model confusion matrix">
+            </div>
+          </div>
+
+          <p
+            id="confusionDetail"
+            class="analytics-explanation"
+            role="status"
+            aria-live="polite">
+          </p>
+
+        </article>
+
+
+        <!-- LEAGUE PERFORMANCE -->
+        <article class="analytics-panel analytics-panel-wide"
+                 aria-labelledby="leagueReportHeading">
+
+          <div class="analytics-panel-heading">
+
+            <div>
+              <span class="eyebrow">
+                EXTERNAL CHECK · 2021/22
+              </span>
+              <h3 id="leagueReportHeading">
+                Performance Across Five Leagues
+              </h3>
+            </div>
+
+            <div class="analytics-filter-row">
+
+              <div class="analytics-control">
+
+                <label for="leagueFilter">League</label>
+
+                <select id="leagueFilter">
+                  <option value="all">All leagues</option>
+                  <option value="Premier League">
+                    Premier League
+                  </option>
+                  <option value="La Liga">La Liga</option>
+                  <option value="Serie A">Serie A</option>
+                  <option value="Bundesliga">Bundesliga</option>
+                  <option value="Ligue 1">Ligue 1</option>
+                </select>
+
+              </div>
+
+              <div class="analytics-control">
+
+                <label for="leagueView">Show values</label>
+
+                <select id="leagueView">
+                  <option value="percent">Accuracy (%)</option>
+                  <option value="count">Correct / Tested</option>
+                </select>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div
+            id="leagueAccuracyChart"
+            class="league-accuracy-chart">
+          </div>
+
+          <p
+            class="analytics-explanation"
+            id="leagueSummary">
+          </p>
+
+          <p class="analytics-small">
+            This comparison uses just 20 selected matches
+            per league; it is not a league-wide performance
+            guarantee.
+          </p>
+
+        </article>
+
+
+        <!-- OUTCOME DISTRIBUTION -->
+        <article class="analytics-panel"
+                 aria-labelledby="distributionHeading">
+
+          <div class="analytics-panel-heading">
+
+            <div>
+              <span class="eyebrow">HISTORICAL TEST SET</span>
+              <h3 id="distributionHeading">
+                Outcome Distribution
+              </h3>
+            </div>
+
+            <div class="analytics-control">
+
+              <label for="distributionMode">Show</label>
+
+              <select id="distributionMode">
+                <option value="actual">Actual results</option>
+                <option value="predicted">Model predictions</option>
+              </select>
+
+            </div>
+
+          </div>
+
+          <div
+            id="outcomeDistribution"
+            class="outcome-chart">
+          </div>
+
+          <p
+            class="analytics-explanation"
+            id="distributionExplanation">
+          </p>
+
+        </article>
+
+
+        <!-- MODEL PIPELINE -->
+        <article class="analytics-panel"
+                 aria-labelledby="pipelineHeading">
+
+          <div class="analytics-panel-heading">
+            <div>
+              <span class="eyebrow">HOW THE MODEL WORKS</span>
+              <h3 id="pipelineHeading">Prediction Pipeline</h3>
+            </div>
+          </div>
+
+          <div class="pipeline-steps">
+
+            <div>
+              <span>01</span>
+              <p>
+                <strong>Historical data</strong>
+                <small>
+                  Previous goals, xG, shots, form and
+                  home/away rates
+                </small>
+              </p>
+            </div>
+
+            <div>
+              <span>02</span>
+              <p>
+                <strong>32 match features</strong>
+                <small>
+                  Home and away statistics in training
+                  feature order
+                </small>
+              </p>
+            </div>
+
+            <div>
+              <span>03</span>
+              <p>
+                <strong>SimpleImputer + StandardScaler</strong>
+                <small>
+                  Handle missing values and scale numeric inputs
+                </small>
+              </p>
+            </div>
+
+            <div>
+              <span>04</span>
+              <p>
+                <strong>Logistic Regression</strong>
+                <small>
+                  Class-weighted model predicts
+                  Home / Draw / Away
+                </small>
+              </p>
+            </div>
+
+          </div>
+
+          <p class="analytics-small">
+            Model trained through February 2020.
+            The current website's historical team records
+            extend through May 2021.
+          </p>
+
+        </article>
+
+      </div>
+
+
+      <!-- EVALUATION LIMITATIONS -->
+      <div class="analytics-caution">
+
+        <strong>How to interpret these results</strong>
+
+        <p>
+          The 2021/22 external sample scored 52% accuracy,
+          the same as an always-predict-home-win baseline
+          on those 100 selected matches. However, the model's
+          macro F1 was about 0.491 versus about 0.228 for
+          that baseline. These figures show trade-offs
+          between outcomes, especially draws. They do not
+          validate predictions for current fixtures.
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- HOW MATCHPULSE WORKS -->
   <section class="workflow-section shell" id="about">
 
     <div class="section-heading">
@@ -626,14 +1103,14 @@
         <span class="step-number">02</span>
         <h3>Analyze History</h3>
         <p>
-          The Python backend generates 32 historical features
-          for the two chosen clubs.
+          The Python backend generates 32 historical
+          features for the two chosen clubs.
         </p>
       </article>
 
       <article class="workflow-card">
         <span class="step-number">03</span>
-        <h3>Predict & Save</h3>
+        <h3>Predict &amp; Save</h3>
         <p>
           View the model's result and keep a searchable
           local history of predictions.
@@ -647,18 +1124,37 @@
 
   <!-- FOOTER -->
   <footer class="footer">
+
     <div class="shell footer-inner">
+
       <strong>⚽ MatchPulse</strong>
-      <span>Football Match Predictor · Historical research</span>
-      <span>HTML · CSS · JavaScript · Python · Flask</span>
+
+      <span>
+        Football Match Predictor · Historical research
+      </span>
+
+      <span>
+        HTML · CSS · JavaScript · Python · Flask
+      </span>
+
     </div>
+
   </footer>
 
-  <!-- NOTIFICATION -->
-  <div class="toast" id="toast"
-       role="status" aria-live="polite" hidden></div>
 
+  <div
+    class="toast"
+    id="toast"
+    role="status"
+    aria-live="polite"
+    hidden>
+  </div>
+
+
+  <!-- EXISTING APPLICATION AND NEW ANALYTICS MODULE -->
   <script type="module" src="/static/js/main.js"></script>
+
+  <script type="module" src="/static/js/analytics.js"></script>
 
 </body>
 </html>
