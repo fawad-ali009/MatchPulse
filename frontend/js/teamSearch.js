@@ -357,7 +357,7 @@ export class TeamSearch {
     if (term === "") {
 
       counter.textContent =
-        `${matching.length} clubs available · Scroll to browse all`;
+        `${matching.length} clubs available ·`;
 
     } else {
 
