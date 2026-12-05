@@ -1,77 +1,268 @@
 
 // ========================================
 // MATCHPULSE - API MODULE
+// SPRINT 06 - RELIABILITY UPDATE
 // ========================================
+
+// Central API request function with:
+// - Automatic request timeout
+// - Request cancellation
+// - Network error handling
+// - JSON response validation
+// - Flask error message handling
 
 async function requestJSON(url, options = {}) {
 
-  const response = await fetch(url, {
-    cache: "no-store",
-    ...options
-  });
+  const {
+    signal: externalSignal,
+    timeoutMs = 20000,
+    ...fetchOptions
+  } = options;
 
-  let data;
+  const controller = new AbortController();
+
+  let timedOut = false;
+
+  const forwardAbort = () => controller.abort();
+
+
+  // Support cancellation from other modules
+  if (externalSignal?.aborted) {
+
+    controller.abort();
+
+  } else {
+
+    externalSignal?.addEventListener(
+      "abort",
+      forwardAbort,
+      { once: true }
+    );
+
+  }
+
+
+  // Prevent requests from hanging indefinitely
+  const timer = setTimeout(() => {
+
+    timedOut = true;
+
+    controller.abort();
+
+  }, timeoutMs);
+
 
   try {
-    data = await response.json();
-  } catch {
-    throw new Error(
-      `Server returned invalid JSON (HTTP ${response.status}).`
+
+    const response = await fetch(url, {
+
+      cache: "no-store",
+
+      ...fetchOptions,
+
+      signal: controller.signal
+
+    });
+
+
+    // Verify that Flask returned JSON
+    const contentType =
+      response.headers.get("content-type") || "";
+
+
+    if (
+      !contentType
+        .toLowerCase()
+        .includes("json")
+    ) {
+
+      throw new Error(
+        `Unexpected server response (HTTP ${response.status}). ` +
+        "Check that Flask is running."
+      );
+
+    }
+
+
+    // Parse JSON safely
+    let data;
+
+    try {
+
+      data = await response.json();
+
+    } catch {
+
+      throw new Error(
+        "The server returned invalid JSON. " +
+        "Check the Flask terminal."
+      );
+
+    }
+
+
+    // Handle unsuccessful HTTP responses
+    if (!response.ok) {
+
+      const message =
+        typeof data?.error === "string" &&
+        data.error.trim()
+
+          ? data.error
+
+          : `Request failed (HTTP ${response.status}).`;
+
+
+      throw new Error(message);
+
+    }
+
+
+    return data;
+
+
+  } catch (error) {
+
+    // Request exceeded timeout
+    if (timedOut) {
+
+      throw new Error(
+        `Request timed out after ` +
+        `${Math.round(timeoutMs / 1000)} seconds. ` +
+        "Please retry."
+      );
+
+    }
+
+
+    // Request was intentionally cancelled
+    if (controller.signal.aborted) {
+
+      const cancelled = new Error(
+        "Request cancelled."
+      );
+
+      cancelled.name = "AbortError";
+
+      throw cancelled;
+
+    }
+
+
+    // Browser cannot connect to Flask
+    if (error instanceof TypeError) {
+
+      throw new Error(
+        "Cannot contact the server. " +
+        "Check the Flask terminal and network connection."
+      );
+
+    }
+
+
+    throw error;
+
+
+  } finally {
+
+    // Release listeners and timers
+    clearTimeout(timer);
+
+    externalSignal?.removeEventListener(
+      "abort",
+      forwardAbort
     );
+
   }
 
-  if (!response.ok) {
-    throw new Error(
-      data.error || `Request failed (HTTP ${response.status}).`
-    );
-  }
-
-  return data;
 }
 
 
-// Check Flask backend
+// ========================================
+// CHECK BACKEND HEALTH
+// ========================================
+
 export function fetchHealth(signal) {
-  return requestJSON("/api/health", { signal });
+
+  return requestJSON(
+    "/api/health",
+    {
+      signal,
+      timeoutMs: 8000
+    }
+  );
+
 }
 
 
-// Load all historical teams
-export async function fetchTeams() {
+// ========================================
+// LOAD AVAILABLE CLUBS
+// ========================================
 
-  const data = await requestJSON("/api/teams");
+export async function fetchTeams(signal) {
 
-  if (!Array.isArray(data.teams)) {
+  const data = await requestJSON(
+    "/api/teams",
+    {
+      signal,
+      timeoutMs: 20000
+    }
+  );
+
+
+  if (!Array.isArray(data?.teams)) {
+
     throw new Error(
       "The server returned an invalid team list."
     );
+
   }
 
+
   return data.teams;
+
 }
 
 
-// Request real ML prediction
-export function fetchPrediction(homeId, awayId) {
+// ========================================
+// REQUEST ML PREDICTION
+// ========================================
 
-  return requestJSON("/api/predict", {
+export function fetchPrediction(
+  homeId,
+  awayId,
+  signal
+) {
 
-    method: "POST",
+  return requestJSON(
+    "/api/predict",
+    {
 
-    headers: {
-      "Content-Type": "application/json"
-    },
+      method: "POST",
 
-    body: JSON.stringify({
-      home_team_id: homeId,
-      away_team_id: awayId
-    })
+      headers: {
+        "Content-Type": "application/json"
+      },
 
-  });
+      body: JSON.stringify({
+        home_team_id: homeId,
+        away_team_id: awayId
+      }),
+
+      signal,
+
+      timeoutMs: 35000
+
+    }
+  );
+
 }
 
 
-// Request historical team comparison
+// ========================================
+// REQUEST TEAM COMPARISON
+// ========================================
+
 export function fetchTeamComparison(
   homeId,
   awayId,
@@ -79,12 +270,23 @@ export function fetchTeamComparison(
 ) {
 
   const params = new URLSearchParams({
+
     home_id: String(homeId),
+
     away_id: String(awayId)
+
   });
+
 
   return requestJSON(
     `/api/compare?${params.toString()}`,
-    { signal }
+    {
+
+      signal,
+
+      timeoutMs: 20000
+
+    }
   );
+
 }

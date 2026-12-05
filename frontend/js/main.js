@@ -1,10 +1,8 @@
 
 // ========================================
 // MATCHPULSE - MAIN APPLICATION
-// SPRINT 04
+// SPRINT 06 - RELIABILITY UPDATE
 // ========================================
-
-// Import all application modules
 
 import {
   fetchHealth,
@@ -12,17 +10,11 @@ import {
   fetchPrediction
 } from "./api.js";
 
-import {
-  LocalStore
-} from "./storage.js";
+import { LocalStore } from "./storage.js";
 
-import {
-  TeamSearch
-} from "./teamSearch.js";
+import { TeamSearch } from "./teamSearch.js";
 
-import {
-  FavoritesManager
-} from "./favorites.js";
+import { FavoritesManager } from "./favorites.js";
 
 import {
   PredictionHistory
@@ -34,33 +26,28 @@ import {
 
 
 // ========================================
-// 1. SELECT HTML ELEMENTS
+// 1. HTML ELEMENTS
 // ========================================
 
-const el = selector =>
+const $ = selector =>
   document.querySelector(selector);
 
 
 const store = new LocalStore();
 
-const homeSelect = el("#homeTeam");
-const awaySelect = el("#awayTeam");
+const homeSelect = $("#homeTeam");
+const awaySelect = $("#awayTeam");
 
-const predictButton = el("#predictButton");
+const predictButton = $("#predictButton");
 
-const predictionStatus = el("#predictionStatus");
-const predictionResult = el("#predictionResult");
+const predictionStatus = $("#predictionStatus");
+const predictionResult = $("#predictionResult");
 
-const homeBadge = el("#homeBadge");
-const awayBadge = el("#awayBadge");
+const homeBadge = $("#homeBadge");
+const awayBadge = $("#awayBadge");
 
-const favoriteHomeButton = el(
-  "#favoriteHomeButton"
-);
-
-const favoriteAwayButton = el(
-  "#favoriteAwayButton"
-);
+const favoriteHomeButton = $("#favoriteHomeButton");
+const favoriteAwayButton = $("#favoriteAwayButton");
 
 
 // ========================================
@@ -74,9 +61,12 @@ let history = null;
 
 let searches = [];
 
-let predicting = false;
+let teamsReady = false;
+let teamsLoading = false;
 
-let toastTimeout;
+let activePrediction = null;
+
+let toastTimer = null;
 
 
 // ========================================
@@ -85,7 +75,7 @@ let toastTimeout;
 
 function notify(message, isError = false) {
 
-  const toast = el("#toast");
+  const toast = $("#toast");
 
   toast.textContent = message;
 
@@ -96,21 +86,44 @@ function notify(message, isError = false) {
 
   toast.hidden = false;
 
-  clearTimeout(toastTimeout);
+  clearTimeout(toastTimer);
 
-  toastTimeout = setTimeout(
-    () => {
+  toastTimer = setTimeout(() => {
 
-      toast.hidden = true;
+    toast.hidden = true;
 
-    },
-    3800
-  );
+  }, 3800);
+
 }
 
 
 // ========================================
-// 4. LEAGUE INFORMATION
+// 4. ACCESSIBLE SCROLLING
+// ========================================
+
+function scrollToElement(
+  element,
+  block = "start"
+) {
+
+  const reducedMotion = window.matchMedia?.(
+    "(prefers-reduced-motion: reduce)"
+  )?.matches;
+
+
+  element.scrollIntoView({
+
+    behavior: reducedMotion ? "auto" : "smooth",
+
+    block
+
+  });
+
+}
+
+
+// ========================================
+// 5. LEAGUE INFORMATION
 // ========================================
 
 const leagueDescriptions = {
@@ -134,12 +147,17 @@ const leagueDescriptions = {
 
 
 // ========================================
-// 5. SELECT A LEAGUE
+// 6. SELECT A LEAGUE
 // ========================================
 
 function selectLeague(name) {
 
-  if (!leagueDescriptions[name]) {
+  if (
+    !Object.hasOwn(
+      leagueDescriptions,
+      name
+    )
+  ) {
     return;
   }
 
@@ -164,14 +182,13 @@ function selectLeague(name) {
     });
 
 
-  el("#selectedLeagueName").textContent =
+  $("#selectedLeagueName").textContent =
     name;
 
-  el("#selectedLeagueDescription").textContent =
+  $("#selectedLeagueDescription").textContent =
     leagueDescriptions[name];
 
 
-  // Save selected league
   store.write(
     "selected_league",
     name
@@ -181,12 +198,12 @@ function selectLeague(name) {
 
 
 // ========================================
-// 6. INITIALIZE NAVIGATION
+// 7. NAVIGATION
 // ========================================
 
 function initNavigation() {
 
-  // League cards
+  // League carousel cards
   document
     .querySelectorAll(".league-tile")
     .forEach(tile => {
@@ -201,12 +218,14 @@ function initNavigation() {
     });
 
 
-  // Carousel navigation
-  el("#leaguePrev").addEventListener(
+  const rail = $("#leagueScroll");
+
+
+  $("#leaguePrev").addEventListener(
     "click",
     () => {
 
-      el("#leagueScroll").scrollBy({
+      rail.scrollBy({
         left: -300,
         behavior: "smooth"
       });
@@ -215,11 +234,11 @@ function initNavigation() {
   );
 
 
-  el("#leagueNext").addEventListener(
+  $("#leagueNext").addEventListener(
     "click",
     () => {
 
-      el("#leagueScroll").scrollBy({
+      rail.scrollBy({
         left: 300,
         behavior: "smooth"
       });
@@ -229,18 +248,30 @@ function initNavigation() {
 
 
   // Mobile navigation
-  const menuToggle = el("#menuToggle");
-  const navLinks = el("#navLinks");
+  const menu = $("#menuToggle");
+  const links = $("#navLinks");
 
 
-  menuToggle.addEventListener(
+  const closeMenu = () => {
+
+    links.classList.remove("open");
+
+    menu.setAttribute(
+      "aria-expanded",
+      "false"
+    );
+
+  };
+
+
+  menu.addEventListener(
     "click",
     () => {
 
       const isOpen =
-        navLinks.classList.toggle("open");
+        links.classList.toggle("open");
 
-      menuToggle.setAttribute(
+      menu.setAttribute(
         "aria-expanded",
         String(isOpen)
       );
@@ -249,28 +280,57 @@ function initNavigation() {
   );
 
 
-  navLinks
-    .querySelectorAll("a")
-    .forEach(link => {
+  // Close menu after selecting a page
+  links.querySelectorAll("a").forEach(link => {
 
-      link.addEventListener(
-        "click",
-        () => {
+    link.addEventListener(
+      "click",
+      closeMenu
+    );
 
-          navLinks.classList.remove("open");
-
-          menuToggle.setAttribute(
-            "aria-expanded",
-            "false"
-          );
-
-        }
-      );
-
-    });
+  });
 
 
-  // Restore selected league
+  // Escape closes the mobile menu
+  document.addEventListener(
+    "keydown",
+    event => {
+
+      if (event.key === "Escape") {
+
+        closeMenu();
+
+      }
+
+    }
+  );
+
+
+  // Clicking outside closes the menu
+  document.addEventListener(
+    "pointerdown",
+    event => {
+
+      const menuIsOpen =
+        links.classList.contains("open");
+
+
+      const clickedOutside =
+        !links.contains(event.target) &&
+        !menu.contains(event.target);
+
+
+      if (menuIsOpen && clickedOutside) {
+
+        closeMenu();
+
+      }
+
+    }
+  );
+
+
+  // Restore previous league selection
   const saved = store.read(
     "selected_league",
     "Premier League"
@@ -278,24 +338,36 @@ function initNavigation() {
 
 
   selectLeague(
-    typeof saved === "string"
+
+    typeof saved === "string" &&
+    Object.hasOwn(leagueDescriptions, saved)
+
       ? saved
+
       : "Premier League"
+
   );
 
 }
 
 
 // ========================================
-// 7. CHECK FLASK BACKEND
+// 8. FLASK CONNECTION STATUS
 // ========================================
 
 async function checkBackend() {
 
-  const button = el("#healthButton");
-  const label = el("#connectionLabel");
-  const dot = el("#statusDot");
-  const message = el("#systemMessage");
+  const button = $("#healthButton");
+
+  // Prevent duplicate checks
+  if (button.disabled) {
+    return;
+  }
+
+
+  const label = $("#connectionLabel");
+  const dot = $("#statusDot");
+  const message = $("#systemMessage");
 
 
   button.disabled = true;
@@ -311,19 +383,9 @@ async function checkBackend() {
     "Connecting to Flask backend...";
 
 
-  const controller = new AbortController();
-
-  const timeout = setTimeout(
-    () => controller.abort(),
-    8000
-  );
-
-
   try {
 
-    const data = await fetchHealth(
-      controller.signal
-    );
+    const data = await fetchHealth();
 
 
     if (data.status !== "success") {
@@ -343,9 +405,10 @@ async function checkBackend() {
     message.textContent =
       data.ml_model_connected
 
-        ? `Flask and ML model connected. ${data.teams_available ?? "Available"} teams ready.`
+        ? `Flask and ML model connected. ` +
+          `${data.teams_available ?? "Available"} teams ready.`
 
-        : "Flask connected. The ML model is not loaded.";
+        : "Flask is connected, but the ML model is not ready.";
 
 
   } catch (error) {
@@ -356,11 +419,7 @@ async function checkBackend() {
 
 
     message.textContent =
-      error.name === "AbortError"
-
-        ? "Backend request timed out. Check the Flask terminal."
-
-        : `Cannot connect to Flask: ${error.message}`;
+      `Connection check failed: ${error.message}`;
 
 
     console.error(
@@ -371,8 +430,6 @@ async function checkBackend() {
 
   } finally {
 
-    clearTimeout(timeout);
-
     button.disabled = false;
 
   }
@@ -381,7 +438,7 @@ async function checkBackend() {
 
 
 // ========================================
-// 8. TEAM BADGE INITIALS
+// 9. TEAM NAME INITIALS
 // ========================================
 
 function teamInitials(name) {
@@ -398,7 +455,7 @@ function teamInitials(name) {
 
 
 // ========================================
-// 9. UPDATE SELECTED TEAMS
+// 10. UPDATE SELECTED TEAM UI
 // ========================================
 
 function updateSelectedTeamUI() {
@@ -410,40 +467,48 @@ function updateSelectedTeamUI() {
     awaySelect.selectedOptions[0]?.textContent ?? "";
 
 
-  // Update badge initials
   homeBadge.textContent =
     homeSelect.value
+
       ? teamInitials(homeName)
+
       : "H";
+
 
   awayBadge.textContent =
     awaySelect.value
+
       ? teamInitials(awayName)
+
       : "A";
 
 
   // Update favorite buttons
-  [
+  for (
+    const [select, button]
+    of [
 
-    [homeSelect, favoriteHomeButton],
+      [homeSelect, favoriteHomeButton],
 
-    [awaySelect, favoriteAwayButton]
+      [awaySelect, favoriteAwayButton]
 
-  ].forEach(([select, button]) => {
+    ]
+  ) {
 
-    const hasSelection =
+    const selected =
       Boolean(select.value);
-
-    button.disabled = !hasSelection;
 
 
     const saved =
-      hasSelection &&
+      selected &&
       Boolean(
         favorites?.has(
           Number(select.value)
         )
       );
+
+
+    button.disabled = !selected;
 
 
     button.textContent =
@@ -465,12 +530,13 @@ function updateSelectedTeamUI() {
       String(saved)
     );
 
-  });
+  }
 
 
-  // Enable prediction only for valid matchup
+  // Validate matchup before enabling prediction
   predictButton.disabled =
-    predicting ||
+    Boolean(activePrediction) ||
+    !teamsReady ||
     !homeSelect.value ||
     !awaySelect.value ||
     homeSelect.value === awaySelect.value;
@@ -479,7 +545,7 @@ function updateSelectedTeamUI() {
 
 
 // ========================================
-// 10. SELECT A TEAM PROGRAMMATICALLY
+// 11. SELECT A TEAM PROGRAMMATICALLY
 // ========================================
 
 function setSelectedTeam(
@@ -497,24 +563,27 @@ function setSelectedTeam(
   const id = String(teamId);
 
 
-  if (
-    !Array.from(target.options)
-      .some(option => option.value === id)
-  ) {
+  const exists = [...target.options].some(
+    option => option.value === id
+  );
+
+
+  if (!exists) {
 
     notify(
-      "This historical club is not available in the current dataset.",
+      "This club is not available in the historical dataset.",
       true
     );
 
-    return;
+    return false;
+
   }
 
 
   target.value = id;
 
 
-  // Notify both search UI and comparison module
+  // Notify search, prediction and comparison modules
   target.dispatchEvent(
     new Event("change", {
       bubbles: true
@@ -524,43 +593,45 @@ function setSelectedTeam(
 
   if (scroll) {
 
-    el("#predictor").scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
+    scrollToElement(
+      $("#predictor")
+    );
 
   }
+
+
+  return true;
 
 }
 
 
 // ========================================
-// 11. REPLAY SAVED MATCH
+// 12. REPLAY A SAVED MATCHUP
 // ========================================
 
 function replayPrediction(record) {
 
   const homeExists = teams.some(
     team =>
-      Number(team.id) ===
-      record.home_team_id
+      team.id === record.home_team_id
   );
+
 
   const awayExists = teams.some(
     team =>
-      Number(team.id) ===
-      record.away_team_id
+      team.id === record.away_team_id
   );
 
 
   if (!homeExists || !awayExists) {
 
     notify(
-      "The saved club IDs are no longer in the dataset.",
+      "A club in this saved prediction is no longer available.",
       true
     );
 
     return;
+
   }
 
 
@@ -570,6 +641,7 @@ function replayPrediction(record) {
     false
   );
 
+
   setSelectedTeam(
     "away",
     record.away_team_id,
@@ -577,10 +649,9 @@ function replayPrediction(record) {
   );
 
 
-  el("#predictor").scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
+  scrollToElement(
+    $("#predictor")
+  );
 
 
   notify(
@@ -591,13 +662,31 @@ function replayPrediction(record) {
 
 
 // ========================================
-// 12. LOAD TEAMS FROM FLASK
+// 13. LOAD TEAMS WITH RETRY SUPPORT
 // ========================================
 
 async function loadTeams() {
 
-  const homeSearch = el("#homeSearch");
-  const awaySearch = el("#awaySearch");
+  // Prevent duplicate initialization
+  if (teamsLoading || teamsReady) {
+    return;
+  }
+
+
+  teamsLoading = true;
+
+
+  const homeSearch = $("#homeSearch");
+  const awaySearch = $("#awaySearch");
+
+
+  homeSearch.placeholder = "Loading clubs...";
+  awaySearch.placeholder = "Loading clubs...";
+
+
+  predictionStatus.textContent = "";
+
+  predictionStatus.classList.remove("error");
 
 
   try {
@@ -605,12 +694,13 @@ async function loadTeams() {
     const received = await fetchTeams();
 
 
-    // Validate, normalize and sort team records
-    teams = received
+    const validTeams = received
 
       .filter(
         team =>
-          Number.isInteger(Number(team.id)) &&
+          Number.isInteger(
+            Number(team.id)
+          ) &&
           String(team.name || "").trim()
       )
 
@@ -627,29 +717,30 @@ async function loadTeams() {
       );
 
 
-    if (!teams.length) {
+    if (validTeams.length < 2) {
 
       throw new Error(
-        "No teams were returned by the backend."
+        "The server returned fewer than two teams."
       );
 
     }
 
 
-    // Populate original native selectors
-    // These remain hidden but are used by the
-    // prediction and comparison functionality
+    teams = validTeams;
 
+
+    // Populate original team selectors
     homeSelect.replaceChildren(
       new Option("Choose Home Team", "")
     );
+
 
     awaySelect.replaceChildren(
       new Option("Choose Away Team", "")
     );
 
 
-    teams.forEach(team => {
+    for (const team of teams) {
 
       homeSelect.add(
         new Option(
@@ -658,6 +749,7 @@ async function loadTeams() {
         )
       );
 
+
       awaySelect.add(
         new Option(
           team.name,
@@ -665,16 +757,16 @@ async function loadTeams() {
         )
       );
 
-    });
+    }
 
 
     homeSelect.disabled = false;
     awaySelect.disabled = false;
 
 
-    // =====================================
-    // INITIALIZE FAVORITES
-    // =====================================
+    // ====================================
+    // FAVORITES
+    // ====================================
 
     favorites = new FavoritesManager({
 
@@ -682,9 +774,9 @@ async function loadTeams() {
 
       teams,
 
-      container: el("#favoritesList"),
+      container: $("#favoritesList"),
 
-      countElement: el("#favoriteCount"),
+      countElement: $("#favoriteCount"),
 
       onUse: setSelectedTeam,
 
@@ -703,9 +795,9 @@ async function loadTeams() {
     });
 
 
-    // =====================================
-    // INITIALIZE SEARCHABLE SELECTORS
-    // =====================================
+    // ====================================
+    // SEARCHABLE TEAM SELECTORS
+    // ====================================
 
     searches = [
 
@@ -713,7 +805,7 @@ async function loadTeams() {
 
         input: homeSearch,
 
-        suggestions: el("#homeSuggestions"),
+        suggestions: $("#homeSuggestions"),
 
         select: homeSelect,
 
@@ -729,7 +821,7 @@ async function loadTeams() {
 
         input: awaySearch,
 
-        suggestions: el("#awaySuggestions"),
+        suggestions: $("#awaySuggestions"),
 
         select: awaySelect,
 
@@ -743,29 +835,29 @@ async function loadTeams() {
     ];
 
 
-    // =====================================
-    // INITIALIZE PREDICTION HISTORY
-    // =====================================
+    // ====================================
+    // PREDICTION HISTORY
+    // ====================================
 
     history = new PredictionHistory({
 
       store,
 
-      listElement: el("#historyList"),
+      listElement: $("#historyList"),
 
-      searchInput: el("#historySearch"),
+      searchInput: $("#historySearch"),
 
-      exportButton: el("#exportHistory"),
+      exportButton: $("#exportHistory"),
 
-      clearButton: el("#clearHistory"),
+      clearButton: $("#clearHistory"),
 
-      countElement: el("#historyCount"),
+      countElement: $("#historyCount"),
 
-      totalElement: el("#historyTotal"),
+      totalElement: $("#historyTotal"),
 
-      clubsElement: el("#historyClubs"),
+      clubsElement: $("#historyClubs"),
 
-      topResultElement: el("#historyTopResult"),
+      topResultElement: $("#historyTopResult"),
 
       onReplay: replayPrediction,
 
@@ -774,33 +866,48 @@ async function loadTeams() {
     });
 
 
+    teamsReady = true;
+
+
     updateSelectedTeamUI();
 
 
     console.info(
-      `MatchPulse loaded ${teams.length} historical clubs.`
+      `MatchPulse loaded ${teams.length} clubs.`
     );
 
 
   } catch (error) {
 
+    homeSearch.disabled = true;
+    awaySearch.disabled = true;
+
+
     homeSearch.placeholder =
-      "Team database unavailable";
+      "Clubs unavailable — retry connection";
+
 
     awaySearch.placeholder =
-      "Team database unavailable";
+      "Clubs unavailable — retry connection";
 
 
     predictionStatus.textContent =
-      `Unable to load clubs: ${error.message}`;
+      `Unable to load clubs: ${error.message} ` +
+      "Click Check Connection to retry.";
+
 
     predictionStatus.classList.add("error");
 
 
     console.error(
-      "Could not initialize teams:",
+      "Team loading failed:",
       error
     );
+
+
+  } finally {
+
+    teamsLoading = false;
 
   }
 
@@ -808,18 +915,45 @@ async function loadTeams() {
 
 
 // ========================================
-// 13. HANDLE TEAM SELECTION CHANGES
+// 14. HANDLE CHANGES DURING A PREDICTION
 // ========================================
 
 function handleTeamChange() {
 
-  el("#predictionResult").hidden = true;
+  const wasLoading =
+    Boolean(activePrediction);
 
-  predictionStatus.textContent = "";
+
+  // Cancel an outdated prediction
+  if (activePrediction) {
+
+    activePrediction.abort();
+
+    activePrediction = null;
+
+
+    predictButton.textContent =
+      "Predict Match ↗";
+
+  }
+
+
+  // Old prediction no longer matches selected teams
+  predictionResult.hidden = true;
+
 
   predictionStatus.classList.remove(
     "error"
   );
+
+
+  predictionStatus.textContent =
+    wasLoading
+
+      ? "Selection changed. The previous prediction request was cancelled."
+
+      : "";
+
 
   updateSelectedTeamUI();
 
@@ -827,179 +961,227 @@ function handleTeamChange() {
 
 
 // ========================================
-// 14. DISPLAY REAL ML PREDICTION
+// 15. VALIDATE AND DISPLAY PREDICTION
 // ========================================
 
 function displayPrediction(data) {
 
-  const probs =
-    data?.probabilities ?? {};
+  // Verify expected backend fields
+  const validResult =
+    ["W", "D", "L"].includes(
+      data?.predicted_code
+    ) &&
+    typeof data?.predicted_result === "string" &&
+    typeof data?.home_team === "string" &&
+    typeof data?.away_team === "string";
 
 
-  const W = Number(probs.W);
-  const D = Number(probs.D);
-  const L = Number(probs.L);
-
-
-  if (
-    ![W, D, L].every(Number.isFinite)
-  ) {
+  if (!validResult) {
 
     throw new Error(
-      "The model returned invalid probability values."
+      "The server returned an incomplete prediction."
     );
 
   }
 
 
-  // Match title
-  el("#resultMatchup").textContent =
-    `${data.home_team} vs ${data.away_team}`;
+  const probabilities =
+    data.probabilities || {};
 
 
-  // Predicted result
-  el("#predictedOutcome").textContent =
-    data.predicted_result;
+  const codes = [
+    "W",
+    "D",
+    "L"
+  ];
 
 
-  // Display percentages and bars
-  for (
-    const [key, value]
-    of [
-      ["home", W],
-      ["draw", D],
-      ["away", L]
-    ]
+  const numbers = codes.map(
+    code =>
+      Number(probabilities[code])
+  );
+
+
+  const hasInvalidProbability =
+    numbers.some(
+      (value, index) =>
+
+        !Object.hasOwn(
+          probabilities,
+          codes[index]
+        ) ||
+
+        !Number.isFinite(value) ||
+
+        value < 0 ||
+
+        value > 100
+
+    );
+
+
+  const probabilityTotal = numbers.reduce(
+    (sum, value) => sum + value,
+    0
+  );
+
+
+  // Allow small differences caused by rounding
+  if (
+    hasInvalidProbability ||
+    Math.abs(probabilityTotal - 100) > 0.2
   ) {
 
-    el(`#${key}Percent`).textContent =
-      `${value.toFixed(2)}%`;
-
-
-    el(`#${key}Bar`).style.width =
-      `${Math.min(
-        100,
-        Math.max(0, value)
-      )}%`;
+    throw new Error(
+      "The server returned invalid prediction probabilities."
+    );
 
   }
 
 
-  // Model disclaimer
-  el("#predictionDisclaimer").textContent =
-    `Historical data until ${data.historical_data_until}. ` +
-    "These model estimates are uncalibrated and " +
-    "do not reflect current-season form.";
+  $("#resultMatchup").textContent =
+    `${data.home_team} vs ${data.away_team}`;
+
+
+  $("#predictedOutcome").textContent =
+    data.predicted_result;
+
+
+  // Update percentages and progress bars
+  for (
+    const [key, value]
+    of [
+
+      ["home", numbers[0]],
+
+      ["draw", numbers[1]],
+
+      ["away", numbers[2]]
+
+    ]
+  ) {
+
+    $(`#${key}Percent`).textContent =
+      `${value.toFixed(2)}%`;
+
+
+    $(`#${key}Bar`).style.width =
+      `${value}%`;
+
+  }
+
+
+  $("#predictionDisclaimer").textContent =
+    `Historical data until ${data.historical_data_until || "2021"}. ` +
+    "These uncalibrated model estimates do not reflect current-season form.";
 
 
   predictionResult.hidden = false;
 
 
-  predictionResult.scrollIntoView({
-    behavior: "smooth",
-    block: "nearest"
-  });
+  scrollToElement(
+    predictionResult,
+    "nearest"
+  );
 
 }
 
 
 // ========================================
-// 15. REQUEST REAL ML PREDICTION
+// 16. REQUEST REAL ML PREDICTION
 // ========================================
 
 async function predictMatch() {
 
-  const homeId = Number(
-    homeSelect.value
-  );
+  // Prevent concurrent requests from repeated clicks
+  if (activePrediction) {
+    return;
+  }
 
-  const awayId = Number(
-    awaySelect.value
-  );
+
+  const homeValue = homeSelect.value;
+  const awayValue = awaySelect.value;
+
+
+  const homeId = Number(homeValue);
+  const awayId = Number(awayValue);
 
 
   predictionResult.hidden = true;
 
-  predictionStatus.classList.remove(
-    "error"
-  );
+  predictionStatus.classList.remove("error");
 
 
-  // Validate teams
-  if (
-    !homeSelect.value ||
-    !awaySelect.value
-  ) {
+  // Validate selection
+  const validSelection =
+    teamsReady &&
+    homeValue &&
+    awayValue &&
+    Number.isInteger(homeId) &&
+    Number.isInteger(awayId) &&
+    homeId !== awayId;
+
+
+  if (!validSelection) {
 
     predictionStatus.textContent =
-      "Please select both teams.";
+      "Please select two different valid clubs.";
+
 
     predictionStatus.classList.add(
       "error"
     );
 
     return;
+
   }
 
 
-  if (homeId === awayId) {
+  const controller = new AbortController();
 
-    predictionStatus.textContent =
-      "Home and away teams must be different.";
+  activePrediction = controller;
 
-    predictionStatus.classList.add(
-      "error"
-    );
-
-    return;
-  }
-
-
-  if (predicting) {
-    return;
-  }
-
-
-  predicting = true;
-
-  predictButton.disabled = true;
 
   predictButton.textContent =
     "Analyzing Match...";
+
 
   predictionStatus.textContent =
     "Generating historical features and predicting...";
 
 
+  updateSelectedTeamUI();
+
+
   try {
 
-    const data = await fetchPrediction(
+    const result = await fetchPrediction(
       homeId,
-      awayId
+      awayId,
+      controller.signal
     );
 
 
-    // Do not show results if selection changed
-    // during the API request
-    if (
-      homeSelect.value !== String(homeId) ||
-      awaySelect.value !== String(awayId)
-    ) {
-
-      predictionStatus.textContent =
-        "Your selected teams changed. Run Predict Match again.";
-
+    // Ignore cancelled or outdated requests
+    if (activePrediction !== controller) {
       return;
     }
 
 
-    // Display the real prediction
-    displayPrediction(data);
+    if (
+      homeSelect.value !== homeValue ||
+      awaySelect.value !== awayValue
+    ) {
+      return;
+    }
 
 
-    // Save successful prediction in local history
+    displayPrediction(result);
+
+
+    // Save only successful, validated predictions
     history?.record(
-      data,
+      result,
       homeId,
       awayId
     );
@@ -1011,28 +1193,44 @@ async function predictMatch() {
 
   } catch (error) {
 
-    predictionStatus.textContent =
-      error.message;
-
-    predictionStatus.classList.add(
-      "error"
-    );
+    if (activePrediction !== controller) {
+      return;
+    }
 
 
-    console.error(
-      "Prediction failed:",
-      error
-    );
+    if (error.name !== "AbortError") {
+
+      predictionStatus.textContent =
+        error.message;
+
+
+      predictionStatus.classList.add(
+        "error"
+      );
+
+
+      console.error(
+        "Prediction failed:",
+        error
+      );
+
+    }
 
 
   } finally {
 
-    predicting = false;
+    if (activePrediction === controller) {
 
-    predictButton.textContent =
-      "Predict Match ↗";
+      activePrediction = null;
 
-    updateSelectedTeamUI();
+
+      predictButton.textContent =
+        "Predict Match ↗";
+
+
+      updateSelectedTeamUI();
+
+    }
 
   }
 
@@ -1040,7 +1238,7 @@ async function predictMatch() {
 
 
 // ========================================
-// 16. INITIALIZE APPLICATION
+// 17. INITIALIZE MATCHPULSE
 // ========================================
 
 function initialize() {
@@ -1049,15 +1247,16 @@ function initialize() {
   initNavigation();
 
 
-  // Sprint 03 comparison functionality
+  // Historical team comparison
   initTeamComparison();
 
 
-  // Team selection events
+  // React to team changes
   homeSelect.addEventListener(
     "change",
     handleTeamChange
   );
+
 
   awaySelect.addEventListener(
     "change",
@@ -1065,7 +1264,7 @@ function initialize() {
   );
 
 
-  // Favorite home team
+  // Add/remove favorite home team
   favoriteHomeButton.addEventListener(
     "click",
     () => {
@@ -1082,7 +1281,7 @@ function initialize() {
   );
 
 
-  // Favorite away team
+  // Add/remove favorite away team
   favoriteAwayButton.addEventListener(
     "click",
     () => {
@@ -1099,21 +1298,32 @@ function initialize() {
   );
 
 
-  // Predict button
+  // Predict a match
   predictButton.addEventListener(
     "click",
     predictMatch
   );
 
 
-  // Flask connection button
-  el("#healthButton").addEventListener(
+  // Health check and failed-team-load recovery
+  $("#healthButton").addEventListener(
     "click",
-    checkBackend
+    () => {
+
+      checkBackend();
+
+
+      if (!teamsReady) {
+
+        loadTeams();
+
+      }
+
+    }
   );
 
 
-  // Check Flask and load teams independently
+  // Load health and teams independently
   checkBackend();
 
   loadTeams();
@@ -1121,5 +1331,5 @@ function initialize() {
 }
 
 
-// Start MatchPulse
+// Start application
 initialize();
