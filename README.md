@@ -1,495 +1,347 @@
+# ⚽ MatchPulse
+### Football Match Predictor & Analytics Platform
 
-# ⚽ MatchPulse — Football Match Predictor & Analytics
+**Beyond the Score. Understand the Game.**
 
-MatchPulse is an interactive football analytics web application that uses Machine Learning to predict football match outcomes and analyze historical team performance.
+MatchPulse is an interactive football analytics web application built with HTML, CSS, JavaScript, Python, Flask, and Machine Learning. It allows users to predict football match outcomes, compare historical team statistics, explore model performance, and save their favorite clubs and predictions.
 
-The project combines a Python-based Machine Learning model with a modern web interface developed using HTML, CSS, JavaScript, and Flask.
+The application integrates a trained Scikit-learn model with a responsive, football-inspired web interface.
 
-MatchPulse focuses on five major European football leagues and provides predictions, team comparisons, interactive visualizations, favorite clubs, and prediction history.
-
-The website features a modern, UEFA-inspired interface with a blue-themed design, responsive layouts, and interactive components.
-
-> **Project Status:** Sprint 04 Completed — Sprint 05 Planned
-
----
-
-## 1. Project Overview
-
-### Project Name
-MatchPulse — Football Match Predictor & Analytics
-
-### Project Type
-Web Engineering Semester Project
-
-### Technologies
-- HTML5
-- CSS3
-- JavaScript (ES6+)
-- Python
-- Flask
-- Pandas
-- NumPy
-- Scikit-learn
-- Joblib
-- Git & GitHub
-
-### Project Objective
-
-The objective of MatchPulse is to develop an interactive football analytics platform that allows users to:
-
-1. Predict football match outcomes using a trained Machine Learning model.
-2. Compare historical performance statistics of different clubs.
-3. Explore teams from major European football leagues.
-4. Visualize prediction probabilities and team statistics.
-5. Save favorite football clubs.
-6. Store and manage previous match predictions.
-7. Export prediction history as CSV files.
-
-The project also demonstrates practical applications of modern JavaScript concepts, including DOM manipulation, ES6 modules, event handling, asynchronous programming, classes, array methods, and browser storage.
+**Project Status:** Sprint 06 Completed  
+**Development Environment:** Localhost / Private Local Network  
+**Project Type:** Web Engineering Semester Project
 
 ---
 
-## 2. Supported European Leagues
+## 1. Project Objectives
 
-MatchPulse uses historical football data from five European leagues:
+MatchPulse was developed to demonstrate how modern Web Engineering concepts can be integrated with a real Machine Learning application.
+
+Its main objectives are to:
+
+- Predict Home Win, Draw, or Away Win using a trained ML model.
+- Compare the historical performance of European football clubs.
+- Visualize prediction probabilities and evaluation results.
+- Build an interactive and responsive website.
+- Demonstrate JavaScript concepts including DOM manipulation, ES6 modules, classes, Promises, Fetch API, and localStorage.
+- Connect a JavaScript frontend to a Python Flask backend using HTTP APIs.
+
+## 2. Supported Football Leagues
+
+The historical database includes clubs from five major European leagues:
 
 | League | Country |
-|--------|---------|
+|---|---|
 | Premier League | England |
 | La Liga | Spain |
 | Serie A | Italy |
 | Bundesliga | Germany |
 | Ligue 1 | France |
 
-The historical dataset contains approximately 146 football clubs.
+The team dataset contains **146 clubs**, and the model works with historical football records rather than live fixtures or current-season information.
 
-The model's historical data extends through May 2021.
+## 3. Core Features
 
-**Important:** MatchPulse is a historical Machine Learning demonstration. It does not currently retrieve live fixtures, current-season statistics, or real-time match results.
+### 3.1 Football Match Predictor
 
----
-
-## 3. Machine Learning Model
-
-MatchPulse integrates an independently trained football match prediction model.
-
-### Selected Algorithm
-
-**Logistic Regression**
-
-The classifier predicts three possible outcomes:
-
-| Code | Outcome |
-|------|---------|
-| W | Home Team Win |
-| D | Draw |
-| L | Away Team Win |
-
-### Historical Features
-
-The model uses 32 historical features derived from previous team performances.
-
-These features include:
-
-- Average goals scored
-- Average goals conceded
-- Expected goals (xG)
-- Shots
-- Shots on target
-- Corners
-- Fouls
-- Yellow cards
-- Red cards
-- Recent form
-- Historical home win rate
-- Historical away win rate
-- Other historical team-performance measurements
-
-The same feature-generation logic used in the original Machine Learning project is integrated into the website backend.
-
-### Model Processing
-
-The saved model uses a Scikit-learn pipeline containing:
-
-1. SimpleImputer
-2. StandardScaler
-3. LogisticRegression
-
-The trained model is loaded from a Joblib file.
-
-No model retraining is performed when a user requests a prediction.
-
-### Model Evaluation
-
-The selected model produced the following results:
-
-| Metric | Result |
-|--------|--------|
-| Historical Test Accuracy | 50.75% |
-| Historical Test Macro F1 | 0.4803 |
-| Historical Test Matches | 2,327 |
-| External 2021/22 Sample Accuracy | 52.0% |
-| External Evaluation Matches | 100 |
-
-The external evaluation used selected matches from the five European leagues.
-
-**Note:** The estimated probabilities are not calibrated, and predictions should not be treated as guaranteed results or reliable forecasts for current matches.
-
----
-
-## 4. Completed Website Features
-
-### 4.1 Match Prediction
-
-Users can select two football clubs:
-
-- Home Team
-- Away Team
-
-The frontend sends both team IDs to the Flask backend.
-
-The backend generates historical features and passes them to the trained Machine Learning model.
+Users can select a Home Team and Away Team and request a prediction from the trained Machine Learning model.
 
 The website displays:
 
-- Selected teams
-- Predicted match outcome
-- Home win estimate
-- Draw estimate
-- Away win estimate
+- Both selected clubs
+- Most likely match outcome
+- Home Win probability estimate
+- Draw probability estimate
+- Away Win probability estimate
 - Visual probability bars
-- Historical data information
+- Historical data cutoff information
 
-The application rejects invalid selections, including choosing the same club for both teams.
+The prediction is generated by the backend using the saved ML model. Outcomes are not hardcoded in JavaScript.
 
-### 4.2 Searchable Team Selection
+### 3.2 Searchable Club Selection
 
-The application provides searchable club selectors.
+Users can:
 
-Features include:
+- Browse all clubs returned by the backend
+- Scroll through the complete list
+- Search by club name
+- Navigate suggestions using the keyboard
+- Select clubs using Enter or mouse clicks
+- See favorite clubs prioritized in search results
 
-- Search clubs by name
-- Browse the complete available team list
-- Scroll through all returned clubs
-- Real-time filtering
-- Favorite clubs displayed first
-- Keyboard navigation
-- Selection using Enter
-- Team initials displayed dynamically
+Selecting the same club as both Home and Away is not allowed.
 
-The available clubs are retrieved from the Flask backend instead of being hardcoded into JavaScript.
+### 3.3 Historical Team Comparison
 
-### 4.3 Historical Team Comparison
+Users can compare two clubs using historical statistics.
 
-Users can compare two selected football clubs based on historical performance.
+Available metrics include:
 
-Available comparison metrics include:
-
-- Average goals scored
-- Average goals conceded
-- Average expected goals
-- Average shots
-- Average shots on target
+- Average goals scored and conceded
+- Average expected goals (xG)
+- Average shots and shots on target
 - Average corners
-- Points from the last five matches
-- Historical home win percentage
-- Historical away win percentage
+- Points from the last five historical matches
+- Historical home and away win rates
 
-The comparison interface displays:
+Comparison results include summary cards and interactive bar charts.
 
-- Team summary cards
-- Number of historical matches analyzed
-- Recent form points
-- Historical averages
-- Interactive comparison bars
+### 3.4 European League Explorer
 
-Users can switch between metrics without reloading the webpage.
+The homepage provides a horizontal carousel featuring the five European leagues.
 
-The comparison uses actual historical team records.
+Users can select league cards, scroll the carousel, and view dynamic descriptions. The selected league preference is saved locally.
 
-It is not a direct head-to-head match history.
+**Note:** League-card selection does not currently filter the predictor's complete team dataset.
 
-### 4.4 European League Explorer
+### 3.5 My Clubhouse — Favorite Clubs
 
-The homepage includes interactive cards for five major European leagues.
+Users can:
 
-Features include:
+- Add and remove favorite clubs
+- View their saved clubs
+- Reuse favorites as Home or Away teams
+- Preserve favorites after refreshing the page
 
-- Horizontal league carousel
-- Left and right navigation controls
-- League selection
-- Dynamic league descriptions
-- Active league highlighting
-- Last selected league saved in localStorage
+The application stores up to 50 favorite club IDs in browser localStorage.
 
-Currently, league selection changes the displayed league information. League-specific dataset filtering is planned for future development.
+### 3.6 Prediction History
 
-### 4.5 Favorite Football Clubs
+Every successful prediction is saved to browser storage.
 
-Users can save frequently selected clubs.
-
-Features include:
-
-- Add clubs to favorites
-- Remove clubs from favorites
-- View saved favorite clubs
-- Quickly select a favorite as Home Team
-- Quickly select a favorite as Away Team
-- Favorite clubs prioritized in search results
-- Persistent browser storage
-
-Favorites are stored using JavaScript localStorage.
-
-Up to 50 favorite clubs can be stored.
-
-### 4.6 Prediction History
-
-Every successful match prediction can be saved automatically.
-
-Saved information includes:
-
-- Home team
-- Away team
-- Predicted result
-- Home win estimate
-- Draw estimate
-- Away win estimate
-- Prediction date and time
-- Model name
-- Historical data cutoff date
-
-Prediction history features include:
+Users can:
 
 - View previous predictions
-- Search prediction history
-- Restore teams from an old prediction
-- Delete individual records
-- Clear complete prediction history
-- Export history to CSV
+- Search saved records
+- Restore previously selected clubs
+- Delete individual predictions
+- Clear all prediction history
+- Export saved predictions to CSV
 
-Up to 100 recent predictions are retained in browser storage.
+Each record stores the teams, predicted outcome, estimated probabilities, prediction time, model name, and historical cutoff date.
 
-Replaying a prediction restores the teams. Users can then request a new prediction.
+The application retains up to 100 recent predictions.
 
-### 4.7 Personal Clubhouse
+### 3.7 Advanced Analytics Dashboard
 
-The My Clubhouse section provides a personal workspace containing:
+The Football Intelligence Lab displays recorded Machine Learning evaluation results.
 
-- Favorite football clubs
-- Saved prediction history
-- Number of predictions
-- Number of unique clubs used
-- Most frequently predicted outcome
-- Search and management controls
+It includes:
 
-This information is calculated and displayed dynamically using JavaScript.
+- Historical test accuracy and macro F1
+- Correct prediction count
+- Precision, Recall, and F1 by outcome
+- Interactive confusion matrix
+- Actual versus predicted outcome distribution
+- External evaluation visualization
+- Model processing pipeline
+- Interactive filters and reset controls
 
-### 4.8 Responsive User Interface
+The classification report and confusion matrix use the final historical test results. The detailed external league results require separate verification against the original evaluation records.
 
-MatchPulse uses a football-inspired visual design.
+### 3.8 Responsive Interface
 
-Design features include:
+The user interface includes:
 
-- Blue and indigo gradients
-- Dark-themed analytics panels
-- Interactive cards
-- Football graphics
-- Responsive navigation
-- Horizontal league cards
-- Smooth scrolling
-- Hover effects
-- Interactive progress bars
-- Status notifications
-- Mobile-friendly layouts
+- Blue and navy football-inspired theme
+- Responsive layouts
+- Mobile navigation
+- Interactive cards and animations
+- Search suggestions
+- Dynamic charts
+- Loading and error feedback
+- Browser notifications
 
-The interface is inspired by modern European football websites while maintaining original MatchPulse branding.
+## 4. Machine Learning Model
 
-### 4.9 Backend Connection Status
+**Selected Algorithm:** Logistic Regression
 
-The website provides a backend connection indicator.
+**Framework:** Scikit-learn
 
-It uses JavaScript Fetch API to communicate with Flask.
+**Input Features:** 32 historical match features
 
-Possible states include:
+**Output Classes:**
 
-- Checking
-- Connected
-- Disconnected
+| Code | Prediction |
+|---|---|
+| W | Home Win |
+| D | Draw |
+| L | Away Win |
 
-The website displays whether the Flask server and ML model are available.
+### Feature Engineering
 
-Network failures are handled using JavaScript error handling and request timeouts.
+Historical team features are calculated from previous match records.
 
----
+Examples include goals, expected goals, shots, defensive performance, recent form, and historical home/away performance.
 
-## 5. JavaScript Concepts Implemented
+The model receives these features in the same order used during training.
 
-MatchPulse uses concepts covered in the Web Engineering JavaScript lectures.
+### Model Pipeline
 
-### JavaScript Fundamentals
+The prediction pipeline includes preprocessing and the Logistic Regression classifier.
 
-- Variables using let and const
-- Strings, numbers, arrays, and objects
-- Conditional statements
-- Loops
-- Functions
-- Arrow functions
-- Function parameters and return values
+The saved model is loaded using Joblib and used to generate predictions without retraining on every request.
 
-### Array Methods
+The model selection experiments included Logistic Regression, Random Forest, and Gradient Boosting.
 
-- forEach()
+### Verified Model Evaluation
+
+The original final evaluation produced:
+
+| Metric | Value |
+|---|---|
+| Final test accuracy | 50.75% |
+| Macro F1-score | 0.4803 |
+| Correct predictions | 1,181 |
+| Test matches | 2,327 |
+| Final model | Logistic Regression |
+| Number of features | 32 |
+
+**Classification Report**
+
+| Outcome | Precision | Recall | F1 | Support |
+|---|---:|---:|---:|---:|
+| Home Win | 0.58 | 0.61 | 0.59 | 943 |
+| Draw | 0.32 | 0.29 | 0.30 | 585 |
+| Away Win | 0.54 | 0.55 | 0.54 | 799 |
+
+**Confusion Matrix**
+
+Rows represent actual outcomes. Columns represent predicted outcomes.
+
+| Actual / Predicted | Home Win | Draw | Away Win |
+|---|---:|---:|---:|
+| Home Win | 577 | 186 | 180 |
+| Draw | 224 | 168 | 193 |
+| Away Win | 198 | 165 | 436 |
+
+The matrix contains 2,327 predictions, including 1,181 correct classifications.
+
+**Evaluation limitation:** The classifier has modest historical accuracy, and its probability estimates are not calibrated. It should not be treated as a reliable real-time football forecasting service.
+
+## 5. Technologies Used
+
+### Frontend
+
+- HTML5 — Page structure
+- CSS3 — Styling, layout, responsiveness and animations
+- JavaScript ES6+ — Application logic and interactive functionality
+
+### Backend
+
+- Python — Backend and ML integration
+- Flask — HTTP server and REST-style JSON APIs
+
+### Machine Learning
+
+- Pandas — Data processing
+- NumPy — Numerical operations
+- Scikit-learn — Preprocessing and classification
+- Joblib — Saved model loading
+
+### Development Tools
+
+- Visual Studio Code
+- Git
+- GitHub
+- Browser Developer Tools
+
+## 6. JavaScript Concepts Implemented
+
+The project demonstrates practical usage of:
+
+**Fundamentals**
+- Variables, operators, functions, conditions and loops
+- Arrays and objects
+- Arrow functions and template literals
+
+**Array Methods**
 - map()
 - filter()
 - find()
 - reduce()
+- forEach()
 - some()
-- includes()
 - sort()
-- slice()
-- flatMap()
+- includes()
 
-### DOM Manipulation
-
+**DOM and Events**
 - querySelector()
-- querySelectorAll()
 - createElement()
-- appendChild()
-- append()
-- replaceChildren()
 - textContent
 - classList
-- style manipulation
-- Dynamically generated HTML elements
-
-### JavaScript Events
-
-- click
-- input
-- change
-- focus
-- keydown
-- pointerdown
 - addEventListener()
+- click, input, change and keyboard events
 
-### Modern JavaScript (ES6+)
-
-- Arrow functions
-- Template literals
+**ES6 and Asynchronous JavaScript**
+- import and export
 - Classes and constructors
-- Import and export
-- JavaScript modules
-- Object destructuring
-- Array destructuring
 - Spread syntax
+- Destructuring
 - Optional chaining
-- Nullish coalescing
-- Set objects
-
-### Asynchronous JavaScript
-
-- Fetch API
 - Promises
-- async functions
-- await
-- try...catch...finally
+- async/await
+- Fetch API
+- try/catch/finally
 - AbortController
-- Request timeout handling
-- JSON processing
 
-### Browser Storage
-
+**Browser Features**
 - localStorage
-- JSON.stringify()
-- JSON.parse()
-- Persistent client-side preferences
-- Saved favorite teams
-- Saved prediction history
-
-### Additional Browser APIs
-
-- Blob
-- URL.createObjectURL()
-- CSV download generation
-- Browser confirmation dialogs
-- Event dispatching
+- JSON.stringify() and JSON.parse()
+- Blob and URL.createObjectURL()
+- CSV export
 - Scroll APIs
 
-These concepts are integrated into real application functionality rather than separate demonstration pages.
+These concepts are integrated into functional website features, rather than standalone demonstration pages.
 
----
+## 7. Project Architecture
 
-## 6. Project Architecture
-
-MatchPulse follows a modular frontend and backend architecture.
-
-### Frontend
-
-The frontend is responsible for:
-
-- Rendering the interface
-- Handling user interactions
-- Searching teams
-- Displaying predictions
-- Rendering charts
-- Managing favorites
-- Managing prediction history
-- Communicating with Flask
-
-### Backend
-
-The backend is responsible for:
-
-- Loading historical datasets
-- Loading the trained ML model
-- Reconstructing historical team records
-- Generating model features
-- Validating team IDs
-- Predicting match outcomes
-- Calculating team comparison statistics
-- Returning JSON responses
-
-### Application Workflow
+MatchPulse uses a modular frontend-backend structure.
 
 ```text
-User
- |
- v
-MatchPulse Web Interface
- |
- v
-JavaScript Event Handler
- |
- v
-Fetch API / HTTP Request
- |
- v
-Flask Backend
- |
- +---- Historical Team Data
- |
- +---- Feature Engineering
- |
- +---- Saved ML Model
- |
- v
-Prediction / Statistics
- |
- v
-JSON Response
- |
- v
-JavaScript DOM Updates
- |
- v
-Results Displayed to User
+                    USER
+                      |
+                      v
+                HTML / CSS UI
+                      |
+                      v
+              JavaScript Modules
+                      |
+                      v
+             Fetch API / HTTP
+                      |
+                      v
+                 Flask Server
+                      |
+          +-----------+------------+
+          |                        |
+          v                        v
+    Historical Data          Saved ML Model
+          |                        |
+          v                        |
+    Feature Engineering            |
+          |                        |
+          +-----------+------------+
+                      |
+                      v
+             Prediction Service
+                      |
+                      v
+                JSON Response
+                      |
+                      v
+              Dynamic Website UI
 ```
 
-The frontend and backend are maintained in separate folders within the same project.
+### Frontend Responsibilities
 
----
+The frontend handles user input, team searching, navigation, charts, favorites, prediction history, and displaying backend results.
 
-## 7. Project Folder Structure
+### Backend Responsibilities
+
+The Flask backend loads the model and datasets, validates requests, generates features, predicts match outcomes, calculates comparison statistics, and returns JSON responses.
+
+## 8. Project Structure
 
 ```text
 MatchPulse/
@@ -526,182 +378,106 @@ MatchPulse/
 |       |-- storage.js
 |       |-- favorites.js
 |       |-- predictionHistory.js
+|       |-- analytics.js
+|
+|-- tests/
+|   |-- test_api.py
 |
 |-- requirements.txt
 |-- .gitignore
 |-- README.md
 ```
 
-### Important Files
+### Important Modules
 
-| File | Purpose |
-|------|---------|
-| app.py | Flask server and API routes |
-| prediction_service.py | Model inference and team statistics |
+| Module | Responsibility |
+|---|---|
+| app.py | Flask routes and frontend serving |
+| prediction_service.py | ML inference and historical team summaries |
 | feature_engineering.py | Historical feature processing |
-| feature_generator.py | Generates ML model input features |
-| final_football_predictor.joblib | Saved trained ML model |
-| index.html | Main website structure |
-| style.css | Complete website styling |
-| main.js | Main application controller |
-| api.js | HTTP requests to Flask |
-| charts.js | Interactive comparison charts |
-| teamComparison.js | Team comparison functionality |
+| feature_generator.py | Model input feature generation |
+| main.js | Frontend initialization and prediction controller |
+| api.js | Backend HTTP communication |
+| charts.js | Team comparison chart rendering |
+| teamComparison.js | Historical comparison interface |
 | teamSearch.js | Searchable team selectors |
-| storage.js | Browser storage management |
+| storage.js | Reusable localStorage class |
 | favorites.js | Favorite club management |
 | predictionHistory.js | Saved predictions and CSV export |
+| analytics.js | Evaluation dashboard and chart interactions |
+| test_api.py | Automated Flask API tests |
 
----
+## 9. Flask API Endpoints
 
-## 8. Flask API Endpoints
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Serve the homepage |
+| GET | `/api/health` | Check Flask and ML model availability |
+| GET | `/api/teams` | Return available clubs |
+| POST | `/api/predict` | Generate a match prediction |
+| GET | `/api/compare` | Return historical team comparisons |
 
-The frontend communicates with Flask using the following API endpoints.
-
-### GET /
-
-Serves the MatchPulse homepage.
-
-### GET /api/health
-
-Checks whether the Flask backend and ML model are available.
-
-Example response:
+### Prediction Request Example
 
 ```json
 {
-  "status": "success",
-  "message": "MatchPulse backend connected",
-  "ml_model_connected": true,
-  "teams_available": 146
+  "home_team_id": 101,
+  "away_team_id": 102
 }
 ```
 
-### GET /api/teams
+Team IDs above illustrate the request format; actual IDs must be obtained from `/api/teams`.
 
-Returns available historical football clubs.
+The prediction response provides the outcome code, result label, probability estimates, model name, and data cutoff.
 
-Example response structure:
-
-```json
-{
-  "teams": [
-    {
-      "id": 1,
-      "name": "Example Club"
-    }
-  ]
-}
-```
-
-### POST /api/predict
-
-Generates a Machine Learning prediction.
-
-Example request:
-
-```json
-{
-  "home_team_id": 1,
-  "away_team_id": 2
-}
-```
-
-The IDs must correspond to actual clubs returned by `/api/teams`.
-
-The response contains:
-
-- Home team
-- Away team
-- Predicted outcome
-- Outcome probabilities
-- Model name
-- Historical data date
-
-### GET /api/compare
-
-Returns historical statistics for two selected clubs.
-
-Example:
+### Comparison Request Format
 
 ```text
-/api/compare?home_id=1&away_id=2
+GET /api/compare?home_id=101&away_id=102
 ```
 
-The response contains both team summaries and historical comparison metrics.
+The response includes historical statistics for both selected clubs.
 
----
+## 10. Installation and Setup
 
-## 9. Installation and Setup
-
-### Prerequisites
-
-Install:
+### Requirements
 
 - Python
 - pip
-- Visual Studio Code (recommended)
-- Git (optional)
+- A modern web browser
+- Dependencies listed in requirements.txt
 
-### Step 1: Open the Project
+### Step 1 — Open the Project
 
-Open the MatchPulse project folder in VS Code.
+Open the MatchPulse folder in Visual Studio Code.
 
-### Step 2: Create a Virtual Environment
+### Step 2 — Create a Virtual Environment
 
-From the project root, run:
+From the project root:
 
 ```powershell
 python -m venv .venv
 ```
 
-### Step 3: Install Dependencies
+### Step 3 — Install Dependencies
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Required Python libraries include:
-
-```text
-Flask
-pandas
-numpy
-scikit-learn
-joblib
-```
-
-The saved model should be loaded with compatible versions of the libraries used during training.
-
-### Step 4: Verify ML Files
-
-Make sure the following files exist:
-
-```text
-backend/ml/models/final_football_predictor.joblib
-
-backend/ml/data/teams_cleaned.csv
-
-backend/ml/data/teamsStats_cleaned.csv
-```
-
-Only load a model file from a trusted source.
-
-### Step 5: Start Flask
-
-Using the virtual environment:
+### Step 4 — Start Flask
 
 ```powershell
 .\.venv\Scripts\python.exe -m backend.app
 ```
 
-Or, if dependencies are installed in the active Python environment:
+Alternatively, when the correct Python environment is already active:
 
 ```powershell
 python -m backend.app
 ```
 
-### Step 6: Open the Website
+### Step 5 — Open the Website
 
 Visit:
 
@@ -709,197 +485,123 @@ Visit:
 http://127.0.0.1:5000
 ```
 
-### Step 7: Verify Backend
+The Flask backend serves both the website and its API endpoints. Do not open the HTML file directly.
 
-Open:
+## 11. Access from Another Device
 
-```text
-http://127.0.0.1:5000/api/health
+MatchPulse can be accessed from another computer or phone on the same private Wi-Fi network.
+
+Start Flask with:
+
+```powershell
+python -m flask --app backend.app run --host=0.0.0.0 --port=5000
 ```
 
-A successful JSON response confirms the server is accessible.
+Find the host computer's local IPv4 address:
 
-**Note:** Do not open `index.html` directly or through a separate Live Server. The website should be accessed through Flask so its API requests reach the correct backend.
+```powershell
+ipconfig
+```
 
----
+Then enter the host's local IP and port in the other device's browser.
 
-## 10. Current Development Progress
+For example:
 
-### Sprint 01 — Project Foundation & UI
+```text
+http://192.168.1.105:5000
+```
 
-**Status: Completed**
+Replace the example IP with the actual host address.
 
-Implemented:
+Both devices must be able to communicate over the same local network, and the host PC must remain running.
 
-- Independent website folder
-- Flask server
-- Frontend/backend connection
-- Initial homepage
-- UEFA-inspired redesign
-- Responsive navigation
-- European league carousel
-- Backend connection indicator
+**Security:** Network access is intended for trusted private networks. The Flask development server should not be exposed directly to the public internet.
 
-### Sprint 02 — Machine Learning Integration
+## 12. Testing and Quality Assurance
 
-**Status: Completed**
+Sprint 06 introduced automated backend tests and frontend reliability improvements.
 
-Implemented:
+### Automated Backend Tests
 
-- Trained ML model integration
-- Historical dataset loading
-- Feature-generation pipeline
-- Team listing API
-- Prediction API
-- Real match predictions
-- Outcome probability visualization
-- Input validation
-- Model connection status
+Run:
 
-### Sprint 03 — Team Comparison
+```powershell
+python -m unittest discover -s tests -p "test_*.py" -v
+```
 
-**Status: Completed**
+The test suite covers:
 
-Implemented:
+- Homepage accessibility
+- Backend health endpoint
+- Team listing endpoint
+- Valid model predictions
+- Prediction probability validation
+- Invalid and duplicate team selections
+- Missing prediction input
+- Valid team comparisons
+- Invalid comparisons
+- Frontend asset serving
 
-- Team comparison API
-- Historical statistics calculation
-- Comparison cards
-- Interactive statistical charts
-- Dynamic metric selection
-- JavaScript chart module
-- Historical comparison validation
+### Frontend Testing
 
-### Sprint 04 — Advanced JavaScript Features
+Manual checks cover:
 
-**Status: Completed**
-
-Implemented:
-
-- Searchable team selectors
-- Browsing all available clubs
-- Favorite team management
-- localStorage integration
-- Prediction history
-- Searchable saved predictions
-- Replay previous team selections
-- Delete prediction records
-- Clear saved history
-- CSV export
-- History summary statistics
-- Modular JavaScript architecture
-
----
-
-## 11. Planned Features
-
-### Sprint 05 — Advanced Analytics Dashboard
-
-Planned improvements:
-
-- Detailed model performance dashboard
-- Confusion matrix visualization
-- Precision, Recall and F1-score charts
-- Historical evaluation analysis
-- Performance comparison across leagues
-- Interactive analytics controls
-- Explanation of ML predictions
-
-### Sprint 06 — Final Improvements & Testing
-
-Planned improvements:
-
-- Additional UI polish
-- Better loading and error states
-- Mobile responsiveness testing
-- Frontend and backend integration tests
-- Performance optimization
-- Accessibility improvements
-- Final code cleanup
-- Project documentation
-- Presentation and demonstration preparation
-
-These features are planned and have not yet been implemented.
-
----
-
-## 12. Known Limitations
-
-1. The historical dataset ends in May 2021.
-2. The website does not provide live football scores or current fixtures.
-3. Predictions do not include current injuries, transfers, or recent-season form.
-4. Model output probabilities are not calibrated.
-5. The classifier has limited predictive accuracy.
-6. Team comparison uses historical averages rather than live statistics.
-7. Favorites and prediction history are stored locally in the browser.
-8. Clearing browser storage can remove saved favorites and history.
-9. User accounts and cloud synchronization are not implemented.
-10. League cards currently provide navigation and presentation rather than league-specific filtering.
-
-MatchPulse is intended for educational purposes, historical analysis, and demonstration of Machine Learning integration with web technologies.
-
----
-
-## 13. What Makes MatchPulse Different?
-
-MatchPulse combines Web Engineering concepts with a real Machine Learning application.
-
-Its main strengths include:
-
-- Integration of a real trained model
-- No hardcoded prediction outcomes
-- Historical feature engineering
-- Interactive team selection
-- Dynamic team comparison
-- Modular JavaScript architecture
-- Browser-based persistent data
-- Responsive football-inspired design
-- Interactive data visualization
-- Real backend API communication
-
-The project demonstrates how frontend development, asynchronous JavaScript, Python backend programming, and Machine Learning can work together in one application.
-
----
-
-## 14. Version History
-
-| Version | Sprint | Description |
-|---------|--------|-------------|
-| v0.1 | Sprint 01 | Flask foundation and initial UI |
-| v0.2 | Sprint 01 | Football-inspired UI redesign |
-| v0.3 | Sprint 02 | Real ML prediction integration |
-| v0.4 | Sprint 03 | Historical team comparison |
-| v0.5 | Sprint 04 | Search, favorites, history and CSV export |
-
-**Current Development Version: v0.5**
-
----
-
-## 15. Project Status
-
-MatchPulse has completed its core prediction functionality and its major interactive frontend features.
-
-The system currently supports:
-
-- Real ML predictions
-- Historical team comparisons
-- Dynamic statistical visualizations
-- Searchable football club selection
-- Favorite clubs
+- Searchable team selection
+- Prediction generation
+- Team comparison charts
+- Favorites persistence
 - Prediction history
 - CSV export
-- Flask API integration
-- Responsive website design
+- Analytics dashboard filters
+- Responsive mobile navigation
+- Local-network access from another device
 
-The next development milestone is the Advanced Analytics Dashboard.
+### Reliability Improvements
 
----
+Sprint 06 also introduced:
 
-## 16. Acknowledgment
+- Request timeouts
+- Improved HTTP error handling
+- Request cancellation
+- Prevention of duplicate prediction requests
+- Team-loading retry support
+- Better connection feedback
+- Improved mobile navigation controls
 
-This project was developed as part of university coursework, combining concepts from Web Engineering and Machine Learning.
+## 13. Development History
 
-The application demonstrates practical use of HTML, CSS, JavaScript, Flask, and Scikit-learn in a football analytics system.
+| Sprint | Development Work | Status |
+|---|---|---|
+| 01 | Flask foundation, homepage, UI theme and league explorer | Complete |
+| 02 | Trained ML model integration and prediction API | Complete |
+| 03 | Historical team comparison and charts | Complete |
+| 04 | Searchable clubs, favorites, history and CSV export | Complete |
+| 05 | Model evaluation and analytics dashboard | Complete |
+| 06 | Backend testing, request reliability and UI improvements | Complete |
+
+**All six planned development sprints have been completed.**
+
+## 14. Known Limitations
+
+- Historical model records do not include current-season football information.
+- No real-time fixtures, team transfers, player injuries, or live results.
+- Model accuracy is limited.
+- Prediction probabilities are not calibrated.
+- Team comparison is historical, not real-time.
+- League carousel selection does not filter prediction eligibility.
+- Detailed external league evaluation figures still require original-output verification.
+- Favorites and history are stored only in the local browser.
+- Saved browser data is not synchronized across devices.
+- User authentication and cloud storage are not implemented.
+- The website has not been deployed on a production hosting server.
+
+## 15. Current Project Status
+
+MatchPulse is a functioning local and private-network web application with a real ML prediction backend and an interactive JavaScript interface.
+
+Its primary development goals have been completed.
+
+The remaining submission activities involve verifying evaluation evidence, preparing formal documentation, capturing demonstration screenshots, and preparing presentation and viva material.
 
 ---
 
