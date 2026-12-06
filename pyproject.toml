@@ -1,3 +1,17 @@
 
+[project]
+name = "matchpulse"
+version = "1.0.0"
+description = "Football Match Predictor and Analytics Platform"
+requires-python = ">=3.12"
+
+dependencies = [
+    "Flask",
+    "pandas",
+    "numpy",
+    "scikit-learn",
+    "joblib"
+]
+
 [tool.vercel]
 entrypoint = "backend.app:app"
