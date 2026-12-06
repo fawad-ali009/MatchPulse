@@ -15,6 +15,19 @@
 
 ---
 
+
+## 🌐 Live Website
+
+MatchPulse v1.0.0 is now publicly deployed!
+
+**🚀 [Launch MatchPulse](https://match-pulse-amber.vercel.app/)**
+
+- **Hosting:** Vercel
+- **Backend:** Python + Flask
+- **Machine Learning:** Scikit-learn
+- **Status:** Public deployment
+
+
 ## About MatchPulse
 
 **MatchPulse** is an interactive football analytics platform that integrates a trained Machine Learning model with a modern web application.
