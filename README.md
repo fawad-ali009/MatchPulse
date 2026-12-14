@@ -5,7 +5,7 @@
 **Beyond the Score. Understand the Game.**
 
 **Version:** `v1.0.0` — First Stable Release  
-**Status:** Released on GitHub  
+**Status:** Released on GitHub and Publicly Deployed on Vercel  
 **Project Type:** Full-Stack Web Engineering & Machine Learning Application
 
 [![Release](https://img.shields.io/badge/Release-v1.0.0-1154ff?style=for-the-badge)](https://github.com/fawad-ali009/MatchPulse/releases/tag/v1.0.0)
@@ -18,14 +18,19 @@
 
 ## 🌐 Live Website
 
-MatchPulse v1.0.0 is now publicly deployed!
+MatchPulse v1.0.0 is publicly deployed on Vercel.
 
 **🚀 [Launch MatchPulse](https://match-pulse-amber.vercel.app/)**
 
 - **Hosting:** Vercel
+- **Frontend:** HTML5, CSS3, and JavaScript
 - **Backend:** Python + Flask
 - **Machine Learning:** Scikit-learn
-- **Status:** Public deployment
+- **Status:** Publicly Deployed
+
+Users can access MatchPulse through their web browsers without downloading the source code or running a local Flask server.
+
+Local installation remains available for development, testing, and educational purposes.
 
 
 ## About MatchPulse
@@ -71,7 +76,9 @@ To run MatchPulse after downloading:
 
 Detailed installation instructions are provided below.
 
-**Note:** A GitHub Release provides the project files for download. It does not automatically host a running website.
+**Note:** GitHub Releases provides downloadable project source code, while Vercel hosts the publicly accessible MatchPulse application.
+
+Users can either access the deployed website directly or download the project and run it locally.
 
 ---
 
@@ -535,7 +542,7 @@ MatchPulse/
 
 ---
 
-## ⚙ Installation and Setup
+## ⚙ Local Installation and Setup
 
 You can run MatchPulse on Windows, Linux, or macOS with an appropriate Python environment.
 
@@ -617,7 +624,7 @@ The Flask server handles both the frontend and backend requests.
 
 ---
 
-## 🌐 Access from Another Device
+## 🌐 Local Network Access
 
 MatchPulse also works on other devices connected to the same private local network.
 
@@ -870,8 +877,6 @@ The documentation explains:
 7. Browser data does not synchronize automatically between devices.
 8. No user authentication or cloud-based database is implemented.
 9. League-card selection does not filter the entire prediction database.
-10. The GitHub Release provides downloadable source code; it does not host the application.
-11. Public production deployment has not yet been completed.
 
 ---
 
@@ -887,7 +892,8 @@ Potential future enhancements include:
 - Secure user authentication
 - Cloud-based prediction history
 - Real-time football analytics
-- Production deployment with a public website URL
+- Improved deployment performance and scalability
+- Custom domain integration
 
 These are possible future extensions, not features of the current release.
 
@@ -915,10 +921,13 @@ Sukkur IBA University, Pakistan
 | Release Name | First Stable Release |
 | Repository | GitHub |
 | Application Type | Full-Stack Web Application |
-| Backend | Flask |
+| Frontend | HTML5, CSS3, JavaScript |
+| Backend | Python + Flask |
 | Machine Learning | Scikit-learn |
-| Current Hosting | Localhost / Private LAN |
-| Public Website | Not yet deployed |
+| Current Hosting | Vercel |
+| Deployment Status | Publicly Deployed |
+| Local Execution | Supported |
+| Public Website | [Launch MatchPulse](https://match-pulse-amber.vercel.app/) |
 
 **[Get MatchPulse v1.0.0](https://github.com/fawad-ali009/MatchPulse/releases/tag/v1.0.0)**
 
